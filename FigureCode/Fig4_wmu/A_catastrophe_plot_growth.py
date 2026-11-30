@@ -105,7 +105,7 @@ ax.streamplot(
     color="white",
     linewidth=3,
     start_points=starts_x2000,
-    arrowsize=0.0,
+    arrowsize=2.0,
     density=10.0,
     maxlength=10.0,
     integration_direction="forward"
@@ -120,7 +120,7 @@ for i in np.linspace(X.min(), X.max(), 20):
         color="white",
         linewidth=3,
         start_points=starts_y0,
-        arrowsize=0.0,
+        arrowsize=0.0 + 2.0*(i>=0.6),
         density=100.0,
         maxlength=10.0,
         integration_direction="forward"
@@ -132,7 +132,7 @@ ax.streamplot(
     color="white",
     linewidth=3,
     start_points=starts_x0,
-    arrowsize=1.0,
+    arrowsize=2.0,
     density=10.0,
     maxlength=slinesize,
     integration_direction="forward"
