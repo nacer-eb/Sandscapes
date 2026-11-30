@@ -72,6 +72,6 @@ cbar.outline.set_linewidth(2)
 cbar.outline.set_edgecolor("black")
 
 
-#plt.tight_layout()
+plt.tight_layout()
 plt.savefig(f"Fig/C_dynamical_trajectories_topology_colors.png")
 plt.close(fig)
