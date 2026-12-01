@@ -72,7 +72,7 @@ ax.grid(True, which="both", linewidth=0.8, alpha=0.25)
 ax.scatter(*gamma_points.T, color="k", s=30)
 
 # Increase fontsize for both x and y axes
-ax.tick_params(axis='both', labelsize=16)
+ax.tick_params(axis='both', labelsize=20)
 
 
 # inset Axes....
@@ -89,22 +89,24 @@ axins.pcolormesh(gammas_inset[:, 0].reshape(size_gamma_inset, size_gamma_inset),
 
 axins.set_axisbelow(False)
 axins.grid(True, which="both", linewidth=0.8, alpha=0.25)
-
+axins.set_xticks(np.arange(0, 1.2, 0.2))
 
 ax.indicate_inset_zoom(axins, edgecolor="black")
 
 axins.scatter(*gamma_points[0], color="k", s=30)
+
+axins.tick_params(axis="both", labelsize=18)
 
 
 # CBAR
 
 cb = plt.colorbar(im, pad=0.005)
 cb.set_ticks(np.arange(4)+0.5)
-cb.set_ticklabels([1, 3, 5, 7], fontsize=16)
-cb.set_label("Number of FPs", labelpad=20, fontsize=34)
+cb.set_ticklabels([1, 3, 5, 7], fontsize=20)
+cb.set_label("Number of FPs", labelpad=20, fontsize=30)
 
-ax.set_xlabel(r"$\tilde{z}_1$", fontsize=20, labelpad=-2)
-ax.set_ylabel(r"$\tilde{z}_2$", fontsize=20, labelpad=-8)
+ax.set_xlabel(r"$\tilde{z}_1$", fontsize=24, labelpad=-2)
+ax.set_ylabel(r"$\tilde{z}_2$", fontsize=24, labelpad=-8)
 
 ax.set_aspect(1.0)
 plt.tight_layout()
