@@ -24,12 +24,13 @@ xi_x = 1.0
 xi_y = 1.3
 XIs = jnp.asarray([ [-xi_x, -xi_y], [xi_x, -xi_y], [0, xi_y] ])
 beta = 1.5
-
+w_mu = jnp.asarray([1., 1., 1.])
 
 def get_grad(Ms_probe, gamma, XIs, beta):
+    
     # This is the case where it is a pure probe, i.e. no signal emitted by it -
     # it only serves to measure the gamma-environment i.e. other cells - hence the g_metric
-    grad = calculate_gradient(Ms_probe, XIs, beta, gamma, jnp.asarray([1E-5]))
+    grad = calculate_gradient(Ms_probe, XIs, beta, gamma, jnp.asarray([1E-5]), w_mu)
     return grad
 
 def get_grads_field(Ms_probes, gamma, XIs, beta):
@@ -380,5 +381,5 @@ for gamma_point_i in tqdm.tqdm(range(len(gamma_points))):
 
     import os
     os.makedirs('dynamical_plots', exist_ok=True)
-    plt.savefig("dynamical_plots/dynamical_plot_"+str(gamma_point_i)+".svg", transparent=True) # +".png") #
+    plt.savefig("dynamical_plots/dynamical_plot_"+str(gamma_point_i)+".png", transparent=True) # +".png") #
     plt.close()
