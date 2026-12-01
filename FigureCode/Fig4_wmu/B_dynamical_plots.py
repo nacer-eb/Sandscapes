@@ -131,11 +131,19 @@ gammas_h = gammas_h[:, :-1]/gammas_h[:, -1:]
 gamma_points_h = np.asarray([300, 1530, tmax-200])
 
 
+
+xs = np.linspace(-1.2, 1.2, 3)
+ys = np.linspace(-1.2, 1.2, 3)
+Ms_probes_x_ss, Ms_probes_y_ss = np.meshgrid(xs, ys)
+Ms_probes_ss = np.asarray([Ms_probes_x_ss.ravel(), Ms_probes_y_ss.ravel()]).T
+
 size = 1000
 xs = jnp.linspace(-1.5, 1.5, size)
 ys = jnp.linspace(-1.5, 1.5, size)
 Ms_probes_x, Ms_probes_y = jnp.meshgrid(xs, ys)
 Ms_probes = jnp.asarray([Ms_probes_x.ravel(), Ms_probes_y.ravel()]).T
+
+
 
 
 gamma_points = gammas_h[gamma_points_h]
@@ -162,9 +170,19 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
     #              Ms_probes_cpu[:, 1].reshape(size, size),
     #              grads_cpu[:, :, 0], grads_cpu[:, :, 1], density=2.0)
     
-    #ax.streamplot(Ms_probes_cpu[:, 0].reshape(size, size),
-    #              Ms_probes_cpu[:, 1].reshape(size, size),
-    #              grads_cpu[:, :, 0], grads_cpu[:, :, 1], density=1.7, color=(0,0,0,0.3), arrowsize=1.3)
+
+    slinesize = 0.5
+    starts_x0 = jnp.asarray([[-1.0, -1.0], [-1.0, -0.3]])
+    print(Ms_probes_ss)
+
+    ss = 30
+    G = grads_cpu[::ss, ::ss, :2]
+    G = G / (np.linalg.norm(G, axis=-1, keepdims=True) + 1e-12)  # unit vectors
+    r = 1 - np.abs(np.linspace(-1, 1, G.shape[0]))  # 0 at edge, 1 at center
+    rgba = np.zeros((G[..., 0].size, 4)); rgba[:, 3] = np.clip(np.minimum.outer(r, r) / 0.7, 0, 1).ravel()
+    ax.quiver(Ms_probes_cpu[:, 0].reshape(size, size)[::ss, ::ss],
+            Ms_probes_cpu[:, 1].reshape(size, size)[::ss, ::ss],
+            G[..., 0], G[..., 1], color=rgba, headwidth=11, headlength=10, headaxislength=8)
 
     ax.scatter(*fps_clustered.T, color="k", s=10, zorder=10)
     #for i in range(len(fps_clustered)):
