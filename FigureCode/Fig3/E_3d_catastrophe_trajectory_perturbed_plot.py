@@ -136,13 +136,12 @@ ax.set_ylabel(r"$\tilde{z}_2$", fontsize=39, labelpad=20)
 fig.patch.set_facecolor('white')  # Changes the outer figure background to white
 ax.set_facecolor('white')
 
+
+
 ax.tick_params(axis='x', labelsize=29); ax.tick_params(axis='y', labelsize=29); ax.tick_params(axis='z', labelsize=29);
 
 
-for t in ax.get_yticklabels():
-    t.set_ha("left")    # or "right"
-    t.set_va("center")  # or "top"
-    
+
 # Changing the tick length
 ax.xaxis._axinfo['tick']['inward_factor'] = 0.5
 ax.yaxis._axinfo['tick']['inward_factor'] = 0.25
@@ -164,6 +163,11 @@ for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
 ax.set_box_aspect([1, 1, 1.0])
     
 plt.tight_layout()
+
+
+for t in ax.get_yticklabels():
+    t.set_ha("left")    # or "right"
+    t.set_va("center")  # or "top"
 
 zticks = np.arange(0, 1400+200, 200)
 ax.set_zticks(zticks)
