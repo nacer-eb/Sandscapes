@@ -262,23 +262,27 @@ for gamma_point_i in tqdm.tqdm([2, 1, 0]):
     U, V = np.array(grads_cpu_ss[..., 0]), np.array(grads_cpu_ss[..., 1])
 
     from matplotlib.collections import LineCollection
-
+    
     # instead of a block of streamplots lines, we just plot around the manifold lines
-    gap, R = 0.05, 0.45  # clearance from line edge / how far the flow halo extends (data units)
+    gap, R = 0.05, 0.55  # clearance from line edge / how far the flow halo extends (data units)
     L = np.concatenate([ln.get_xydata() for ln in ax.lines]); L = L[(np.abs(L) < 10).all(1)]
     tree = cKDTree(L)
     hw = lw / 72 * fig.dpi / (ax.transData.transform((1, 0)) - ax.transData.transform((0, 0)))[0] / 2
     D = tree.query(np.c_[X.ravel(), Y.ravel()])[0].reshape(U.shape) - hw  # distance from line edge
     U[(D < gap) | (D > R)] = np.nan  # flow only in a band around the manifolds
 
-    sp = ax.streamplot(X, Y, U, V, density=0.6, color="0.4", linewidth=1.8, arrowsize=4, arrowstyle="-|>", minlength=0.1, zorder=1)
+    sp = ax.streamplot(X, Y, U, V, density=0.6, color="0.4", linewidth=1.8, arrowsize=5, arrowstyle="-|>", minlength=0.1, zorder=1)
 
     # fade lines and arrows out with distance from the manifolds
-    fade = lambda P: 0.7 * np.clip((R - (tree.query(P)[0] - hw)) / (R - gap), 0, 1) ** 1.5
+    # this below takes in a point (x,y) and calculates the nearest manifold line distance 
+    # and returns opacity based on that
+    fade = lambda P: 0.94 * np.clip((R - (tree.query(P)[0] - hw)) / (R - gap), 0, 1) ** 1.5
+
+    # the rest is just like matplotlib manipulations to get points and such
     segs = np.concatenate([np.stack([xy[:-1], xy[1:]], 1) for xy in sp.lines.get_segments()])
     a = fade(segs.mean(1))
     sp.lines.remove()
-    ax.add_collection(LineCollection(segs, colors=np.c_[np.full((len(a), 3), 0.4), a], linewidths=1.8, zorder=1))
+    ax.add_collection(LineCollection(segs, colors=np.c_[np.full((len(a), 3), 0.4), a], linewidths=3.8, zorder=1))
     for p in ax.patches:  # streamplot arrowheads
         p.set_alpha(fade(np.mean(p._posA_posB, 0)[None])[0])
 
