@@ -78,12 +78,18 @@ ax.tick_params(axis='both', labelsize=16)
 # inset Axes....
 x1, x2, y1, y2 = 0.0, 50, 0.0, 50  # subregion of the original image
 axins = ax.inset_axes([0.5, 0.5, 0.47, 0.47])
-axins.set_xticks([])
-axins.set_yticks([])
+# add ticks to the inset..
+#axins.set_xticks([])
+#axins.set_yticks([])
 
 axins.pcolormesh(gammas_inset[:, 0].reshape(size_gamma_inset, size_gamma_inset),
                  gammas_inset[:, 1].reshape(size_gamma_inset, size_gamma_inset),
                  N_fps_space_pp_inset, cmap=common_cmap, norm=common_norm)
+
+
+axins.set_axisbelow(False)
+axins.grid(True, which="both", linewidth=0.8, alpha=0.25)
+
 
 ax.indicate_inset_zoom(axins, edgecolor="black")
 
@@ -95,7 +101,7 @@ axins.scatter(*gamma_points[0], color="k", s=30)
 cb = plt.colorbar(im, pad=0.005)
 cb.set_ticks(np.arange(4)+0.5)
 cb.set_ticklabels([1, 3, 5, 7], fontsize=16)
-cb.set_label("Number of FPs", labelpad=20, fontsize=24)
+cb.set_label("Number of FPs", labelpad=20, fontsize=34)
 
 ax.set_xlabel(r"$\tilde{z}_1$", fontsize=20, labelpad=-2)
 ax.set_ylabel(r"$\tilde{z}_2$", fontsize=20, labelpad=-8)
