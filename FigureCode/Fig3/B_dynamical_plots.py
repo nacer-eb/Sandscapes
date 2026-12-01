@@ -403,14 +403,6 @@ for gamma_point_i in tqdm.tqdm(range(len(gamma_points))):
     X, Y = Ms_probes_cpu_ss.T.reshape(2, size_ss, size_ss)
     U, V = np.array(grads_cpu_ss[..., 0]), np.array(grads_cpu_ss[..., 1])
 
-    """
-    gap = 0.05
-    L = np.concatenate([ln.get_xydata() for ln in ax.lines]); L = L[(np.abs(L) < 10).all(1)]  # drop inf/NaN blow-ups
-    hw = lw / 72 * fig.dpi / (ax.transData.transform((1, 0)) - ax.transData.transform((0, 0)))[0] / 2  # line half-width, data units
-    U[cKDTree(L).query(np.c_[X.ravel(), Y.ravel()])[0].reshape(U.shape) < hw + gap] = np.nan # nan isnt drawn
-
-    ax.streamplot(X, Y, U, V, density=0.8, color=[0.40, 0.42, 0.42, 0.6], linewidth=1.8, arrowsize=4, arrowstyle="-|>", minlength=0.15, zorder=1)
-    """
     from matplotlib.collections import LineCollection
 
     # instead of a block of streamplots lines, we just plot around the manifold lines
