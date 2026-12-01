@@ -92,8 +92,9 @@ ax.set_xlim(-1.5, 1.5)
 ax.set_ylim(-1.5, 1.5)
 ax.set_aspect(1.0)
 
-ax.set_xlabel(r"$g_1$", fontsize=20)
-ax.set_ylabel(r"$g_2$", fontsize=20)
+ax.set_xlabel(r"$g_1$", fontsize=23)
+ax.set_ylabel(r"$g_2$", fontsize=23)
+ax.tick_params(axis="both", labelsize=19)
 
 divider = make_axes_locatable(ax)
 cax = divider.append_axes("right", size="3%", pad=0.15)
