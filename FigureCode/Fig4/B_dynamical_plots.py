@@ -244,6 +244,25 @@ for gamma_point_i in tqdm.tqdm([2, 1, 0]):
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         
 
+    ss, gap = 80, 0.15  # gap = clearance from the line's edge, in data units
+    dense = lambda xy, n=20: np.concatenate([np.linspace(a, b, n, endpoint=False) for a, b in zip(xy[:-1], xy[1:])] + [xy[-1:]])
+    Xs = Ms_probes_cpu[:, 0].reshape(size, size)[::ss, ::ss]
+    Ys = Ms_probes_cpu[:, 1].reshape(size, size)[::ss, ::ss]
+    G = grads_cpu[::ss, ::ss, :2]
+    G = G / (np.linalg.norm(G, axis=-1, keepdims=True) + 1e-12)  # unit vectors
+    r = 1 - np.abs(np.linspace(-1, 1, G.shape[0]))  # 0 at edge, 1 at center
+    rgba = np.zeros((G[..., 0].size, 4)); rgba[:, 3] = np.clip(np.minimum.outer(r, r) / 0.1, 0, 1).ravel()
+
+    # mark arrows near the thick lines in transparent
+    px = ax.transData.transform([(1, 0)])[0, 0] - ax.transData.transform([(0, 0)])[0, 0]  # pixels per data unit
+    P = np.stack([Xs.ravel(), Ys.ravel()], 1)
+    d = np.min([np.linalg.norm(P[:, None] - dense(ln.get_xydata())[None], axis=-1).min(1)
+                - ln.get_linewidth() / 72 * ax.figure.dpi / px / 2 for ln in ax.lines], axis=0)
+    rgba[d < gap, -1] = 0  # alpha channel on
+
+    ax.quiver(Xs, Ys, G[..., 0], G[..., 1], color=rgba, zorder=1,
+            headwidth=25, headlength=20, headaxislength=17)
+
 
     ax.set_xlim(-1.5, 1.5)
     ax.set_ylim(-1.5, 1.5)
