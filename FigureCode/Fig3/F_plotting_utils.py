@@ -19,7 +19,8 @@ def get_cam_n_axes(grid, cam=None):
         clipping_range=(1.23751, 15.2291),
     )
 
-    # 6
+    # movie only
+    """
     cam = dict(
         pos=(2.39710, -9.76592, 8.23801),
         focal_point=(-0.0799949, -0.217072, 0.732162),
@@ -28,7 +29,7 @@ def get_cam_n_axes(grid, cam=None):
         distance=12.3957,
         clipping_range=(2.79741, 23.8211),
     )
-
+    """
 
     
     
@@ -122,13 +123,15 @@ def generate_3d_frames(args):
     dz = 0.135
 
     offscreen=True # False#
-    fig = vedo.Plotter(axes=1, size=(1920,1080), interactive=~offscreen, offscreen=offscreen, bg=None)
+    fig = vedo.Plotter(axes=1, size=(1920,1080), interactive=not offscreen, offscreen=offscreen, bg=None)
 
     # Plotting cells
     Xs_probes_3d = np.column_stack((Xs_saves_t, (Es_cells_t + z_shift) * z_factor))
     Xs_probes_3d = Xs_probes_3d[mute_cells_t]
-    #cells = vedo.Points(Xs_probes_3d, r=75, c=np.asarray([0.97, 0.97, 0.95])).lighting('shiny')
-    cells = vedo.Points(Xs_probes_3d, r=25, c=np.asarray([0.97, 0.97, 0.95])).lighting('shiny')
+    cells = vedo.Points(Xs_probes_3d, r=75, c=np.asarray([0.97, 0.97, 0.95])).lighting('shiny')
+    
+    # For movie
+    #cells = vedo.Points(Xs_probes_3d, r=25, c=np.asarray([0.97, 0.97, 0.95])).lighting('shiny')
 
 
     # Grid
@@ -167,7 +170,7 @@ def generate_3d_frames(args):
     vedo.settings.screenshot_transparent_background = True
     fig.show(grid, grid_streamplot, cells, origin_dot, camera=cam, axes=axes)
     #fig.parallel_projection(True) # Put it before show, and it has no effect smh
-    #fig.camera.SetParallelProjection(True)
+    fig.camera.SetParallelProjection(True)
     vedo.screenshot(dirname+"/frame_" + str(t).zfill(7) + ".png")
     fig.close()
 

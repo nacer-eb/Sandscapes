@@ -143,7 +143,7 @@ def generate_3d_frames(args):
         if "z" in part.name.lower() and t>0:
             part.off()
     
-    #vedo.settings.screenshot_transparent_background = True
+    vedo.settings.screenshot_transparent_background = True
     fig.show(grid, grid_streamplot, cells, origin_dot, camera=cam, axes=axes)
     fig.parallel_projection(True) # Put it before show, and it has no effect smh
     #fig.camera.SetParallelProjection(True)
