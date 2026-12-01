@@ -127,7 +127,14 @@ ax.set_ylabel(r"$\tilde{z}_2$", fontsize=39, labelpad=20)
 fig.patch.set_facecolor('white')  # Changes the outer figure background to white
 ax.set_facecolor('white')
 
+
+
 ax.tick_params(axis='x', labelsize=29); ax.tick_params(axis='y', labelsize=29); ax.tick_params(axis='z', labelsize=29)
+
+# changing y ticlabel alignment
+for t in ax.get_yticklabels():
+    t.set_ha("left")    # or "right"
+    t.set_va("center")  # or "top"
 
 # Changing the tick length
 ax.xaxis._axinfo['tick']['inward_factor'] = 0.5
