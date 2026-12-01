@@ -73,8 +73,10 @@ def calculate_nullclines_overlaps(grads):
     DT_diff = DT_x_diff*DT_y_diff
     return DT_diff
 
-@jax.jit
-def calculate_N_fps(Ms_probes, gamma, XIs, beta):
+
+from functools import partial
+@partial(jax.jit, static_argnums=4)
+def calculate_N_fps(Ms_probes, gamma, XIs, beta, size):
     grads = get_grads_field(Ms_probes, gamma, XIs, beta)[:, 0].reshape(size, size, -1)
     DT_diff = calculate_nullclines_overlaps(grads)
     max_fps = 50
@@ -90,9 +92,9 @@ def calculate_N_fps(Ms_probes, gamma, XIs, beta):
 
 
 
-def get_fps_clustered(gamma_point_2d, Ms_probes):
+def get_fps_clustered(gamma_point_2d, Ms_probes, size):
     gamma = jnp.asarray([*gamma_point_2d, 1.0])
-    grads, fps, N_fps = calculate_N_fps(Ms_probes, gamma, XIs, beta)
+    grads, fps, N_fps = calculate_N_fps(Ms_probes, gamma, XIs, beta, size)
     fps = fps[fps[:, 0]!=-1]
 
 
@@ -126,6 +128,12 @@ def sim_sys(Ms_init, gamma_point_2d, tmax, lr):
 
 
 
+size_ss = 200
+xs = jnp.linspace(-1.4, 1.4, size_ss)
+ys = jnp.linspace(-1.3, 1.3, size_ss)
+Ms_probes_x, Ms_probes_y = jnp.meshgrid(xs, ys)
+Ms_probes_ss = jnp.asarray([Ms_probes_x.ravel(), Ms_probes_y.ravel()]).T
+
 size = 1000
 xs = jnp.linspace(-1.5, 1.5, size)
 ys = jnp.linspace(-1.5, 1.5, size)
@@ -153,8 +161,12 @@ gamma_points = jnp.asarray([z_h[gamma_points_indx[0], :-1],
 
 
 for gamma_point_i in tqdm.tqdm([2, 1, 0]):
-    fps_clustered, grads_cpu, Ms_probes_cpu = get_fps_clustered(gamma_points[gamma_point_i], Ms_probes[:, None, :])
+    fps_clustered, grads_cpu, Ms_probes_cpu = get_fps_clustered(gamma_points[gamma_point_i], Ms_probes[:, None, :], size)
     Ms_probes_cpu = Ms_probes_cpu[:, 0]
+
+
+    _, grads_cpu_ss, Ms_probes_cpu_ss = get_fps_clustered(gamma_points[gamma_point_i], Ms_probes_ss[:, None, :], size_ss)
+    Ms_probes_cpu_ss = Ms_probes_cpu_ss[:, 0]
 
 
     fig, ax = plt.subplots(1, 1, figsize=(16, 9))
@@ -244,25 +256,18 @@ for gamma_point_i in tqdm.tqdm([2, 1, 0]):
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         
 
-    ss, gap = 80, 0.15  # gap = clearance from the line's edge, in data units
-    dense = lambda xy, n=20: np.concatenate([np.linspace(a, b, n, endpoint=False) for a, b in zip(xy[:-1], xy[1:])] + [xy[-1:]])
-    Xs = Ms_probes_cpu[:, 0].reshape(size, size)[::ss, ::ss]
-    Ys = Ms_probes_cpu[:, 1].reshape(size, size)[::ss, ::ss]
-    G = grads_cpu[::ss, ::ss, :2]
-    G = G / (np.linalg.norm(G, axis=-1, keepdims=True) + 1e-12)  # unit vectors
-    r = 1 - np.abs(np.linspace(-1, 1, G.shape[0]))  # 0 at edge, 1 at center
-    rgba = np.zeros((G[..., 0].size, 4)); rgba[:, 3] = np.clip(np.minimum.outer(r, r) / 0.1, 0, 1).ravel()
 
-    # mark arrows near the thick lines in transparent
-    px = ax.transData.transform([(1, 0)])[0, 0] - ax.transData.transform([(0, 0)])[0, 0]  # pixels per data unit
-    P = np.stack([Xs.ravel(), Ys.ravel()], 1)
-    d = np.min([np.linalg.norm(P[:, None] - dense(ln.get_xydata())[None], axis=-1).min(1)
-                - ln.get_linewidth() / 72 * ax.figure.dpi / px / 2 for ln in ax.lines], axis=0)
-    rgba[d < gap, -1] = 0  # alpha channel on
+    from scipy.spatial import cKDTree
+    X, Y = Ms_probes_cpu_ss.T.reshape(2, size_ss, size_ss)
+    U, V = np.array(grads_cpu_ss[..., 0]), np.array(grads_cpu_ss[..., 1])
 
-    ax.quiver(Xs, Ys, G[..., 0], G[..., 1], color=rgba, zorder=1,
-            headwidth=25, headlength=20, headaxislength=17)
+    gap = 0.05
+    L = np.concatenate([ln.get_xydata() for ln in ax.lines]); L = L[(np.abs(L) < 10).all(1)]  # drop inf/NaN blow-ups
+    hw = lw / 72 * fig.dpi / (ax.transData.transform((1, 0)) - ax.transData.transform((0, 0)))[0] / 2  # line half-width, data units
+    U[cKDTree(L).query(np.c_[X.ravel(), Y.ravel()])[0].reshape(U.shape) < hw + gap] = np.nan # nan isnt drawn
 
+    ax.streamplot(X, Y, U, V, density=0.8, color=[0.40, 0.42, 0.42, 0.6], linewidth=1.8, arrowsize=4, arrowstyle="-|>", minlength=0.15, zorder=1)
+    
 
     ax.set_xlim(-1.5, 1.5)
     ax.set_ylim(-1.5, 1.5)
