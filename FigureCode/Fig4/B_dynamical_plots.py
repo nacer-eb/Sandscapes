@@ -119,7 +119,8 @@ def sim_sys(Ms_init, gamma_point_2d, tmax, lr):
     mute_cells_ts = jnp.ones((tmax, 1))*1E-5 # Probe weak compared to env.
     keys = jax.random.split(jax.random.key(42), (tmax,))
     print(Ms_init, "DEBUG")
-    Ms_saves = training_loop(jnp.asarray([Ms_init]), jnp.asarray([XIs[0]]), XIs, jnp.asarray([beta]), gamma, tmax, lr, noise_level=20, keys=keys, mute_cells_ts=None)
+    Ms_saves = training_loop(jnp.asarray([Ms_init]), jnp.asarray([XIs[0]]), XIs, jnp.asarray([beta]), 
+                             gamma, tmax, lr, noise_level=20, keys=keys, mute_cells_ts=mute_cells_ts)
 
     return Ms_saves
 
@@ -135,12 +136,23 @@ print(Ms_probes.nbytes)
 
 
 
-gamma_points = jnp.asarray([[1.04453841e+03, 1.50364109e+02],
-                            [8.33382224e+02, 6.98842510e+01 ],
-                            [1.04866056e+03, 9.25558761e+01 ]])
+data_h = np.load("run_save_growth.npz")
+Ss_saves_h = data_h['Ss_saves'][:70000]#100000
+tmax = len(Ss_saves_h)
+z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
+tmax = len(Ss_saves_h)
+gamma_points_indx = np.asarray([1500, 8200, tmax-1])
+gamma_points = z_h[gamma_points_indx, :-1]
+print(gamma_points)
 
 
-for gamma_point_i in tqdm.tqdm([0, 1, 2]):
+gamma_points = jnp.asarray([z_h[gamma_points_indx[0], :-1],
+                            z_h[gamma_points_indx[1], :-1],
+                            [1.04866056e+03, 9.25558761e+01 ]]) 
+# just picked a bit away so the saddle is visible for #3, since the system is very close to the bifurcation
+
+
+for gamma_point_i in tqdm.tqdm([2, 1, 0]):
     fps_clustered, grads_cpu, Ms_probes_cpu = get_fps_clustered(gamma_points[gamma_point_i], Ms_probes[:, None, :])
     Ms_probes_cpu = Ms_probes_cpu[:, 0]
 
@@ -226,9 +238,9 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
         
-        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.00, 0.001]), gamma_points[gamma_point_i], 5000, 0.003)
+        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.001, 0.001]), gamma_points[gamma_point_i], 5000, 0.003)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
-        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.001, -0.00]), gamma_points[gamma_point_i], 5000, 0.003)
+        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.001, -0.00]), gamma_points[gamma_point_i], 5000, 0.003)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         
 
