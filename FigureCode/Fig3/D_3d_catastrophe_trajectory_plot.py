@@ -119,15 +119,15 @@ ax.view_init(elev=18.09, azim=-73.15, roll=0.00)
 ax.zaxis.set_rotate_label(False)
 ax.zaxis._axinfo['juggled'] = (1, 2, 0) # force 3d axis on the left
 
-ax.set_xlabel(r"$\tilde{z}_1$", fontsize=20)
-ax.set_ylabel(r"$\tilde{z}_2$", fontsize=20)
+ax.set_xlabel(r"$\tilde{z}_1$", fontsize=29)
+ax.set_ylabel(r"$\tilde{z}_2$", fontsize=29)
 #ax.set_zlabel(r"$Time$", fontsize=20, rotation=90)
 
 
 fig.patch.set_facecolor('white')  # Changes the outer figure background to white
 ax.set_facecolor('white')
 
-ax.tick_params(axis='x', labelsize=14); ax.tick_params(axis='y', labelsize=14); ax.tick_params(axis='z', labelsize=14);
+ax.tick_params(axis='x', labelsize=19); ax.tick_params(axis='y', labelsize=19); ax.tick_params(axis='z', labelsize=19);
 
 
 # Changing the tick length
