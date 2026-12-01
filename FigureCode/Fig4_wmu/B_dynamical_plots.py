@@ -181,68 +181,69 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
     dlw=4
     #"""
     if gamma_point_i == 0:
+        # , path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()]
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0, 0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw) 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([-0.01, -0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
 
 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, 0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
 
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
 
     if gamma_point_i == 1:
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([-0.01, -0.0]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, 0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 1500, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 10000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
     if gamma_point_i == 2:
 
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.001, -0.001]), gamma_points[gamma_point_i], 2500,
                                 -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, 0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, -0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
         
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.00, 0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.001, -0.00]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
-        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw, path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()])
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
     #"""
 
 
