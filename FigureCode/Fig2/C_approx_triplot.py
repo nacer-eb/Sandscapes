@@ -88,6 +88,7 @@ key = jax.random.key(seed)
 keys = jax.random.split(key, (tmax))
 tbeta_range = jnp.arange(tmax, dtype=int)
 
+
 def plot_ax(ax, X_0, d_x, d_y, beta, tmax, lr, noise_level, keys, tbeta_range, plot_y):
     Ms_saves = simulate_tanh_sys(X_0, d_x, d_y, beta, tmax, lr, noise_level, keys, tbeta_range)
 

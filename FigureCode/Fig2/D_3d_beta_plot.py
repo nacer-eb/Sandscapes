@@ -212,3 +212,32 @@ wspace=0.0)
 import os
 os.makedirs("Fig", exist_ok=True)
 plt.savefig("Fig/D_3d_beta_plot.png")
+
+
+## MAKING THE LEGEND
+from matplotlib.legend_handler import HandlerBase
+from matplotlib.lines import Line2D
+
+class Phenotypes: pass  # placeholder legend entry for the three stars
+
+class HandlerStars(HandlerBase):
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        cx, cy = width / 2 - xdescent, height / 2 - ydescent
+        offsets = [(-0.22 * width, -0.18 * height), (0.22 * width, -0.18 * height), (0.0, 0.22 * height)]
+        stars = [Line2D([cx + dx], [cy + dy], marker="*", ms=fontsize * 1.1, mfc=c, mec="k", mew=0.8, ls="", transform=trans)
+                for (dx, dy), c in zip(offsets, Is_colors)]
+
+        return [stars[i] for i in [2, 1, 0]]
+
+handles = [Phenotypes(),
+           Line2D([], [], color=(0, 0, 0, 0.5), lw=0, marker="o", ms=9, mfc="k", mec="k"),
+           Line2D([], [], color="k", lw=1.0, alpha=0.6),
+           Line2D([], [], color="red", lw=2, marker="o", ms=6)]
+labels = ["Phenotypes", "Progenitor", "Trajectories", r"Analytical approximation"]
+
+fig_leg = plt.figure(figsize=(1, 1))  # size doesn't matter, the crop fits it to the legend
+fig_leg.legend(handles, labels, handler_map={Phenotypes: HandlerStars()},
+               loc="center", ncol=4, frameon=False,
+               fontsize=15, handlelength=2.0, columnspacing=2.0)
+fig_leg.savefig("Fig/D_legend.svg", bbox_inches="tight", transparent=True)
+plt.close(fig_leg)

@@ -63,21 +63,6 @@ key = jax.random.key(seed)
 keys = jax.random.split(key, (tmax))
 gamma = 0
 
-from matplotlib.legend_handler import HandlerBase
-from matplotlib.lines import Line2D
-
-class Phenotypes: pass  # placeholder legend entry for the three stars
-
-class HandlerStars(HandlerBase):
-    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
-        cx, cy = width / 2 - xdescent, height / 2 - ydescent
-        offsets = [(-0.22 * width, -0.18 * height), (0.22 * width, -0.18 * height), (0.0, 0.22 * height)]
-        stars = [Line2D([cx + dx], [cy + dy], marker="*", ms=fontsize * 1.1, mfc=c, mec="k", mew=0.8, ls="", transform=trans)
-                for (dx, dy), c in zip(offsets, Is_colors)]
-
-        return [stars[i] for i in [2, 1, 0]]
-    
-progenitor = Line2D([], [], color=(0, 0, 0, 0.5), lw=0, marker="o", ms=9, mfc="k", mec="k")
 
 def plot_ax(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys, plot_y):
     Ms_saves = training_loop(X_0, X_0, Is, jnp.asarray([beta]), gamma, tmax, lr, noise_level, keys) 
@@ -111,13 +96,7 @@ def plot_ax(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys, plot_y)
     if not plot_y:
         ax.set_ylabel("")
 
-
-    ax.legend([Phenotypes(), progenitor], ["Phenotypes", "Progenitor (i.c.)"],
-            handler_map={Phenotypes: HandlerStars()}, loc="upper left", fontsize=18,
-            handlelength=2.0, handleheight=1.4, handletextpad=0.5, borderpad=0.4, labelspacing=0.4,
-            frameon=True, fancybox=True, facecolor="white", edgecolor="none", framealpha=0.55)
-
-
+    # One global legend
 
 
 fig, axs = plt.subplots(1, 3, figsize=(21, 7), sharey=True)
