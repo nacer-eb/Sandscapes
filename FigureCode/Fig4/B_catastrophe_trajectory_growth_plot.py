@@ -34,6 +34,9 @@ print(gamma_vlines)
 for vline in gamma_vlines[:-1]:
     ax.axvline(vline, color="grey", lw=1)
 
+ax.axhspan(92.55, 100, color="0.5", alpha=0.1, linewidth=0)                          # light fill
+ax.axhspan(92.55, 100, facecolor="none", edgecolor="0.5", hatch="///", linewidth=0)   # hatch on top
+
 ax.set_ylabel(r"$\tilde{z}_2$", fontsize=34)
 
 y_0 = np.mean(z_h[-10000:, 1])

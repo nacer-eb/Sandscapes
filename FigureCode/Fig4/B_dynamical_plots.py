@@ -155,12 +155,12 @@ print(gamma_points)
 
 
 gamma_points = jnp.asarray([z_h[gamma_points_indx[0], :-1],
-                            z_h[gamma_points_indx[1], :-1],
+                            z_h[gamma_points_indx[1], :-1]
                             [1.04866056e+03, 9.25558761e+01 ]]) 
 # just picked a bit away so the saddle is visible for #3, since the system is very close to the bifurcation
 
 
-for gamma_point_i in tqdm.tqdm([2, 1, 0]):
+for gamma_point_i in tqdm.tqdm([2]):
     fps_clustered, grads_cpu, Ms_probes_cpu = get_fps_clustered(gamma_points[gamma_point_i], Ms_probes[:, None, :], size)
     Ms_probes_cpu = Ms_probes_cpu[:, 0]
 
@@ -262,7 +262,7 @@ for gamma_point_i in tqdm.tqdm([2, 1, 0]):
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
 
         
-        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.001, 0.001]), gamma_points[gamma_point_i], 5000, 0.003)
+        manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.01]), gamma_points[gamma_point_i], 5000, 0.003)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.001, -0.00]), gamma_points[gamma_point_i], 5000, 0.003)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)

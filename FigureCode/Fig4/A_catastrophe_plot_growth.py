@@ -1,5 +1,5 @@
 import jax
-jax.config.update("jax_enable_x64", True)
+jax.config.update("jax_enable_x64", False)
 
 import sys
 sys.path.append('../../common') # include the common folder
@@ -32,9 +32,10 @@ def calculate_growth_grad(z_base, growth_point, XIs, beta):
     D_2 = calculate_distances(jnp.asarray([growth_point]), XIs)
     S_0 = gamma_base# + calculate_signals(beta, D_2, jnp.asarray([1.0]))[0]
     z_0 = S_0[:-1]/(S_0[-1])
-    
+    w_mu = jnp.asarray([1., 1., 1.])
+
     Xs = training_loop_nosave(jnp.asarray([growth_point]), jnp.asarray([growth_point]), XIs,
-                              jnp.asarray([beta]), gamma_base, tmax, lr, noise_level, keys, mute_cells_ts)
+                              jnp.asarray([beta]), gamma_base, tmax, lr, noise_level, keys, mute_cells_ts, w_mu)
     #Xs = Xs_saves[-1]
 
 
@@ -84,6 +85,9 @@ im=ax.pcolormesh(gammas[:, 0].reshape(size_gamma, size_gamma),
               gammas[:, 1].reshape(size_gamma, size_gamma),
                  N_fps_space_pp, cmap=common_cmap, norm=common_norm)
 
+
+
+
 X = gammas[:, 0].reshape(size_gamma, size_gamma)
 Y = gammas[:, 1].reshape(size_gamma, size_gamma)
 U = dz[:, 0].reshape(size_gamma, size_gamma)
@@ -100,7 +104,7 @@ start_points = np.vstack([starts_x2000, starts_y0])
 
 ax.streamplot(
     X, Y, U, V,
-    color="white",
+    color=(1, 1, 1, 1.),
     linewidth=3,
     start_points=start_points,
     arrowsize=0.0,
@@ -112,7 +116,7 @@ ax.streamplot(
 
 ax.streamplot(
     X, Y, U, V,
-    color="white",
+    color=(1, 1, 1, 1.),
     linewidth=3,
     start_points=starts_x0,
     arrowsize=0.0,
@@ -120,6 +124,17 @@ ax.streamplot(
     maxlength=slinesize,
     integration_direction="forward"
 )
+
+# the fp of the dynamics
+data_h = np.load("run_save_growth.npz")
+Ss_saves_h = data_h['Ss_saves'][:70000]#100000
+tmax = len(Ss_saves_h)
+
+gamma_points_h = np.asarray([1500, 8200, tmax-1])
+
+z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
+ax.scatter(z_h[gamma_points_h, 0], z_h[gamma_points_h, 1], color="k", s=20)
+
 
 
 ax.set_axisbelow(False)
