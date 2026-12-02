@@ -73,3 +73,70 @@ plt.tight_layout()
 plt.savefig("Fig/B_catastrophe_growth_plot.png", transparent=True)
 
 
+
+
+# LEGEND 
+
+import matplotlib.patheffects as pe
+from matplotlib.legend_handler import HandlerBase
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+
+plt.rcParams["mathtext.fontset"] = "stix"   # serif maths to match Times
+plt.rcParams["hatch.linewidth"] = 0.8
+
+snap_colors = [(230/255, 179/255, 191/255), (74/255, 143/255, 218/255), (136/255, 136/255, 136/255)]
+pink, blue = (240/255, 210/255, 219/255), (204/255, 224/255, 245/255)
+
+class Snapshots: pass   # three overlapping circles in the snapshot colours
+class HandlerSnapshots(HandlerBase):
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        cx, cy = width / 2 - xdescent, height / 2 - ydescent
+        return [Line2D([cx + dx * width], [cy], marker="o", ms=fontsize * 0.8, mfc=c, mec="0.25", mew=1.2,
+                       ls="", transform=trans) for dx, c in zip([-0.28, 0.0, 0.28], snap_colors)]
+
+class Square:            # small square swatch
+    def __init__(self, **kw): self.kw = kw
+class HandlerSquare(HandlerBase):
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        s = 1.1 * height
+        x0, y0 = width / 2 - xdescent - s / 2, height / 2 - ydescent - s / 2
+        return [Rectangle((x0, y0), s, s, transform=trans, **orig_handle.kw)]
+
+trajectory = Line2D([], [], color="white", lw=5, solid_capstyle="round",
+                    path_effects=[pe.Stroke(linewidth=7.5, foreground="0.55"), pe.Normal()])
+edge = dict(edgecolor="0.6", lw=0.8)
+right_handles = [Square(facecolor=pink, **edge),
+                 Square(facecolor=(0.5, 0.5, 0.5, 0.12), hatch="////", **edge),
+                 Square(facecolor=blue, **edge)]
+right_labels = [r"Choice-like ($\xi_3$)", "Flip-like", r"Choice-like ($\xi_2$)"]
+
+common = dict(frameon=False, handlelength=2.0, handleheight=1.2, handletextpad=0.5, borderpad=0.0,
+              prop={"family": "serif", "size": 15})
+fig = plt.figure(figsize=(8, 3))
+R = fig.legend(right_handles, right_labels, handler_map={Square: HandlerSquare()},
+               loc="center left", bbox_to_anchor=(0.5, 0.5), labelspacing=0.5, **{**common, "handlelength": 1.2})
+fig.canvas.draw()
+cy = lambda t: (lambda b: (b.y0 + b.y1) / 2)(t.get_window_extent())
+pitch = cy(R.texts[0]) - cy(R.texts[1])          # distance between right-hand rows
+
+# left column: 2 rows one right-row apart, centred -> they sit between the right-hand rows
+def make_left(sp):
+    return fig.legend([trajectory, Snapshots()], ["Trajectory", "Snapshot"], handler_map={Snapshots: HandlerSnapshots()},
+                      loc="center right", bbox_to_anchor=(0.49, 0.5), labelspacing=sp, **common)
+lo, hi = 0.0, 5.0
+for _ in range(30):                               # binary search on labelspacing
+    mid = (lo + hi) / 2
+    L = make_left(mid); fig.canvas.draw()
+    d = cy(L.texts[0]) - cy(L.texts[1]); L.remove()
+    lo, hi = (mid, hi) if d < pitch else (lo, mid)
+L = make_left((lo + hi) / 2)
+fig.canvas.draw()
+
+# half-transparent box with dotted frame around both columns
+bb = type(R.get_window_extent()).union([L.get_window_extent(), R.get_window_extent()]).padded(10)
+fb = bb.transformed(fig.transFigure.inverted())
+fig.patches.append(Rectangle((fb.x0, fb.y0), fb.width, fb.height, transform=fig.transFigure, zorder=-1,
+                             facecolor=(1, 1, 1, 0.5), edgecolor="k", lw=1.0, linestyle=(0, (1, 2))))
+fig.savefig("Fig/B_legend.svg", bbox_inches="tight", transparent=True)
+plt.close(fig)
