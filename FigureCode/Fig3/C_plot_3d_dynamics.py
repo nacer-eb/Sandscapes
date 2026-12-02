@@ -115,47 +115,57 @@ plt.close()
 from matplotlib.legend_handler import HandlerBase
 from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon
+from matplotlib.collections import LineCollection
 
-class Trajectories: pass  # placeholder entry: three stacked lines in the phenotype colours
+class Trajectories: pass  # placeholder entry: grey stem fanning out into the phenotype colours
 
-class HandlerTricolor(HandlerBase):
+class HandlerFan(HandlerBase):
     def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
-        x0, x1 = -xdescent, width - xdescent
-        ys = (np.array([0.2, 0.5, 0.8]) * height) - ydescent
-        return [Line2D([x0, x1], [y, y], color=c, lw=2.2, solid_capstyle="round", transform=trans)
-                for y, c in zip(ys, XIs_colors)]
+        x0, y0 = -xdescent, -ydescent
+        t = np.linspace(0, 1, 60)
+        x = x0 + t * width
+        grey = np.array([0.6, 0.6, 0.6])
+        artists = []
+        for yend, c in zip([0.0, 0.5, 1.0], XIs_colors):
+            s = 1 / (1 + np.exp(-12 * (t - 0.5)))                           # smooth split in the middle
+            y = y0 + height * (0.5 + (yend - 0.5) * 1.1 * s)
+            pts = np.c_[x, y]
+            segs = np.stack([pts[:-1], pts[1:]], 1)
+            cols = grey[None] * (1 - s[:-1, None]) + c[None] * s[:-1, None]  # grey -> phenotype colour
+            artists.append(LineCollection(segs, colors=cols, lw=2.0, capstyle="round", transform=trans))
+        return artists
 
 class Slices: pass  # placeholder entry: a few slanted panels, like the slices in the plot
 
 class HandlerSlices(HandlerBase):
     def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
         x0, y0 = -xdescent, -ydescent
-        pw, skew, h = 0.22 * width, 0.35 * height, 1.5 * height   # panel width, slant, panel height
-        ybot = y0 - 0.25 * height
+        pw, skew, h = 0.22 * width, 0.25 * height, 1.1 * height   # panel width, slant, panel height
+        ybot = y0 - 0.15 * height
         artists = []
         for i in range(3):                                         # back to front
-            xl = x0 + i * 0.3 * width
+            xl = x0 + i * 0.39 * width
             verts = [(xl, ybot), (xl + pw, ybot + skew), (xl + pw, ybot + skew + h), (xl, ybot + h)]
             artists.append(Polygon(verts, closed=True, facecolor=(0.35, 0.35, 0.35, 0.35),
                                    edgecolor=(0.35, 0.35, 0.35, 0.9), lw=0.8, transform=trans))
         return artists
 
 handles = [Trajectories(),
-           Line2D([], [], color=(0.5, 0.5, 0.5), lw=2.2),
+           Line2D([], [], color=(0.45, 0.45, 0.45), lw=3.5, solid_capstyle="round"),
            Slices()]
-labels = ["Cells (coloured by phenotype)", "Perturbed cells", "Time slices"]
+labels = ["Cell trajectories", "Perturbed cells", "Time slices"]
 
 fig_leg = plt.figure(figsize=(1, 1))
-leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerTricolor(), Slices: HandlerSlices()},
-                     loc="center", ncol=3, fontsize=29, handlelength=2.2, handleheight=1.2, columnspacing=2.0,
-                     borderpad=0.8, frameon=True, framealpha=0.75,
-                     facecolor=(245/255, 248/255, 252/255), edgecolor=(0.6, 0.65, 0.72))
-leg.get_frame().set_boxstyle("round,pad=0.3,rounding_size=0.9")
-leg.get_frame().set_linewidth(1.2)
+leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerFan(), Slices: HandlerSlices()},
+                     loc="center", ncol=3, columnspacing=1.8, handlelength=2.6, handleheight=1.4,
+                     labelspacing=0.6, borderpad=0.6, frameon=True, fancybox=False,
+                     facecolor="white", edgecolor="k", framealpha=1.0,
+                     prop={"family": "serif", "size": 15})
+leg.get_frame().set_linestyle((0, (1, 2)))   # dotted, like panel B
+leg.get_frame().set_linewidth(1.0)
 
 fig_leg.savefig("Fig/C_legend.svg", bbox_inches="tight", transparent=True)
 plt.close(fig_leg)
-
 
 
 
