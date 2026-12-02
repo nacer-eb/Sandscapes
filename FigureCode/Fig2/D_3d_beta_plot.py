@@ -136,10 +136,26 @@ def calc_y_tau_eps(beta, d_x, d_y, x_0=10**(-7), eps=0.1):
 
 
 size = 200
-xs = np.linspace(-d_y/2.0-0.1, d_y/2.0+0.1, size)
+xs = np.linspace(-d_x/2.0-0.1, d_x/2.0+0.1, size)
 ys = np.linspace(-0.1, d_y+0.1, size)
 Ms_probes_x, Ms_probes_y = np.meshgrid(xs, ys)
 Ms_probes = np.asarray([Ms_probes_x.ravel(), Ms_probes_y.ravel()]).T
+
+# wrestling with matplotlib
+def star_shape(cx, cz, r, inner=0.45):
+    ang = np.pi / 2 + np.arange(10) * np.pi / 5
+    rad = np.where(np.arange(10) % 2 == 0, r, r * inner)
+    return cx + rad * np.cos(ang), cz + rad * np.sin(ang)
+
+def circle_shape(cx, cz, r):
+    ang = np.linspace(0, 2 * np.pi, 40)
+    return cx + r * np.cos(ang), cz + r * np.sin(ang)
+
+def flat_marker(ax, shape, beta, color, zorder):
+    xs, zs = shape
+    verts = [list(zip(xs, np.full_like(xs, beta), zs))]  # polygon lying in the y=beta plane
+    ax.add_collection3d(Poly3DCollection(verts, facecolors=color, edgecolors="k", linewidths=0.6, zorder=zorder))
+
 
 def plot_dynamics(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys):
     Ms_saves = training_loop(X_0, X_0, Is, jnp.asarray([beta]), gamma, tmax, lr, noise_level, keys)
@@ -151,6 +167,11 @@ def plot_dynamics(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys):
     for k in range(K):
         ax.plot(-Ms_saves[:, k, 0], beta, Ms_saves[:, k, 1], color="k", lw=0.4, alpha=0.4, zorder=beta+0.001)
 
+    # flat markers for phenotypes and prog
+    for (px, pz), c in zip(np.asarray(Is), Is_colors):
+        flat_marker(ax, star_shape(-px, pz, 0.1), beta, c, zorder=beta + 0.003)
+    flat_marker(ax, circle_shape(-float(X_0[0, 0]), float(X_0[0, 1]), 0.05), beta, "k", zorder=beta + 0.003)
+    
     y_tau_eps = calc_y_tau_eps(beta, d_x, d_y)
     ax.scatter(0, beta, y_tau_eps, color="red", s=20.5, zorder=beta+0.002)
 
@@ -160,7 +181,7 @@ def plot_dynamics(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys):
 
     ax.plot_surface(Ms_probes[:, 0].reshape(size, size), beta,  Ms_probes[:, 1].reshape(size, size), facecolors=space_colors.reshape(size, size, -1)[:, ::-1], zorder=beta+0.0001 , cstride=1, rstride=1)
 
-
+    
     bound_x = d_x / 2.0 + 0.1
     z_min = -0.1
     z_max = d_y + 0.1
