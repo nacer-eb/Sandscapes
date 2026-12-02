@@ -111,7 +111,50 @@ plt.close()
 #print("ax.set_ylim(",ax.get_ylim(),")")
 #print("ax.set_zlim(",ax.get_zlim(),")")
 
+## MAKING THE LEGEND
+from matplotlib.legend_handler import HandlerBase
+from matplotlib.lines import Line2D
+from matplotlib.patches import Polygon
 
+class Trajectories: pass  # placeholder entry: three stacked lines in the phenotype colours
+
+class HandlerTricolor(HandlerBase):
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        x0, x1 = -xdescent, width - xdescent
+        ys = (np.array([0.2, 0.5, 0.8]) * height) - ydescent
+        return [Line2D([x0, x1], [y, y], color=c, lw=2.2, solid_capstyle="round", transform=trans)
+                for y, c in zip(ys, XIs_colors)]
+
+class Slices: pass  # placeholder entry: a few slanted panels, like the slices in the plot
+
+class HandlerSlices(HandlerBase):
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        x0, y0 = -xdescent, -ydescent
+        pw, skew, h = 0.22 * width, 0.35 * height, 1.5 * height   # panel width, slant, panel height
+        ybot = y0 - 0.25 * height
+        artists = []
+        for i in range(3):                                         # back to front
+            xl = x0 + i * 0.3 * width
+            verts = [(xl, ybot), (xl + pw, ybot + skew), (xl + pw, ybot + skew + h), (xl, ybot + h)]
+            artists.append(Polygon(verts, closed=True, facecolor=(0.35, 0.35, 0.35, 0.35),
+                                   edgecolor=(0.35, 0.35, 0.35, 0.9), lw=0.8, transform=trans))
+        return artists
+
+handles = [Trajectories(),
+           Line2D([], [], color=(0.5, 0.5, 0.5), lw=2.2),
+           Slices()]
+labels = ["Cells (coloured by phenotype)", "Perturbed cells", "Time slices"]
+
+fig_leg = plt.figure(figsize=(1, 1))
+leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerTricolor(), Slices: HandlerSlices()},
+                     loc="center", ncol=3, fontsize=15, handlelength=2.2, handleheight=1.2, columnspacing=2.0,
+                     borderpad=0.8, frameon=True, framealpha=0.75,
+                     facecolor=(245/255, 248/255, 252/255), edgecolor=(0.6, 0.65, 0.72))
+leg.get_frame().set_boxstyle("round,pad=0.3,rounding_size=0.9")
+leg.get_frame().set_linewidth(1.2)
+
+fig_leg.savefig("Fig/C_legend.svg", bbox_inches="tight", transparent=True)
+plt.close(fig_leg)
 
 
 
