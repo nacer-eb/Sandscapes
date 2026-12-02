@@ -155,7 +155,8 @@ print(gamma_points)
 
 
 gamma_points = jnp.asarray([z_h[gamma_points_indx[0], :-1],
-                            z_h[gamma_points_indx[1], :-1]
+                            z_h[gamma_points_indx[1], :-1],
+                            [1.048036e+03, 9.425e+01 ],
                             [1.04866056e+03, 9.25558761e+01 ]]) 
 # just picked a bit away so the saddle is visible for #3, since the system is very close to the bifurcation
 

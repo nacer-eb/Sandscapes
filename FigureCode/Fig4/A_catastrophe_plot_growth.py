@@ -130,7 +130,7 @@ data_h = np.load("run_save_growth.npz")
 Ss_saves_h = data_h['Ss_saves'][:70000]#100000
 tmax = len(Ss_saves_h)
 
-gamma_points_h = np.asarray([1500, 8200, tmax-1])
+gamma_points_h = np.asarray([1500, 8200, 20000, 38000, tmax-1])
 
 z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
 ax.scatter(z_h[gamma_points_h, 0], z_h[gamma_points_h, 1], color="k", s=20)
