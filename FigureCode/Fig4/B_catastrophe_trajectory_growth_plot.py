@@ -21,7 +21,7 @@ print(gamma_points_h)
 z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
 print(z_h[gamma_points_h])
 
-fig, ax = plt.subplots(figsize=(24, 9), dpi=200)
+fig, ax = plt.subplots(figsize=(20, 9), dpi=200)
 
 ts = np.arange(tmax)
 ax.plot(ts, z_h[:, 1], color="white", lw=10, zorder=9)
