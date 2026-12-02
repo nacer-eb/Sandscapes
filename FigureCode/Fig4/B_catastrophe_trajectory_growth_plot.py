@@ -107,7 +107,7 @@ trajectory = Line2D([], [], color="white", lw=5, solid_capstyle="round",
                     path_effects=[pe.Stroke(linewidth=7.5, foreground="0.55"), pe.Normal()])
 edge = dict(edgecolor="0.6", lw=0.8)
 right_handles = [Square(facecolor=pink, **edge),
-                 Square(facecolor=(0.5, 0.5, 0.5, 0.12), hatch="////", **edge),
+                 Square(facecolor=(0.5, 0.5, 0.5, 0.3), hatch="////", edgecolor="0.41", lw=0.8),
                  Square(facecolor=blue, **edge)]
 right_labels = [r"Choice-like ($\xi_3$)", "Flip-like", r"Choice-like ($\xi_2$)"]
 
