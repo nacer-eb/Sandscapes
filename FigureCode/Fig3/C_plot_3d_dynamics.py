@@ -147,7 +147,7 @@ labels = ["Cells (coloured by phenotype)", "Perturbed cells", "Time slices"]
 
 fig_leg = plt.figure(figsize=(1, 1))
 leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerTricolor(), Slices: HandlerSlices()},
-                     loc="center", ncol=3, fontsize=15, handlelength=2.2, handleheight=1.2, columnspacing=2.0,
+                     loc="center", ncol=3, fontsize=29, handlelength=2.2, handleheight=1.2, columnspacing=2.0,
                      borderpad=0.8, frameon=True, framealpha=0.75,
                      facecolor=(245/255, 248/255, 252/255), edgecolor=(0.6, 0.65, 0.72))
 leg.get_frame().set_boxstyle("round,pad=0.3,rounding_size=0.9")
