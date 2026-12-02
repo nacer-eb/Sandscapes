@@ -177,9 +177,11 @@ for gamma_point_i in tqdm.tqdm(range(len(gamma_points))):
 
 
     red = np.asarray([240, 163, 169, 255])/255.0
-    dred = np.asarray([215, 140, 147, 255])/255.0
+    
     blue = np.asarray([163, 163, 245, 255])/255.0
     lw = 15*2
+
+    dred = np.asarray([215, 140, 147, 255])/255.0
     slw = 7
     if gamma_point_i == 7:
         manifold_line = sim_sys(fps_clustered[1]+jnp.asarray([0, 0.01]), gamma_points[gamma_point_i], 5000, 0.003)

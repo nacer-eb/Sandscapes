@@ -190,6 +190,9 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
     blue = np.asarray([163, 163, 245, 255])/255.0
     lw = 15*2
     dlw=4
+
+    dred = np.asarray([215, 140, 147, 255])/255.0
+    slw = 7
     #"""
     if gamma_point_i == 0:
         # , path_effects=[pe.Stroke(linewidth=lw+dlw, foreground="k"), pe.Normal()]
@@ -201,8 +204,10 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, 0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
         
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
@@ -211,8 +216,10 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
 
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
 
 
     if gamma_point_i == 1:
@@ -223,8 +230,10 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
 
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.0, 0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
         manifold_line = sim_sys(fps_clustered[2]+jnp.asarray([0.01, -0.01]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
 
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, 0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=blue, lw=lw)
@@ -233,8 +242,10 @@ for gamma_point_i in tqdm.tqdm([0, 1, 2]):
         
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([0.01, 0.0]), gamma_points[gamma_point_i], 5000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
         manifold_line = sim_sys(fps_clustered[3]+jnp.asarray([-0.01, 0.0]), gamma_points[gamma_point_i], 10000, -0.003, w_mu)
         ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=red, lw=lw)
+        ax.plot(manifold_line[:, 0, 0], manifold_line[:, 0, 1], color=dred, lw=slw, zorder=10)
 
     if gamma_point_i == 2:
 
