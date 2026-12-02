@@ -61,10 +61,10 @@ print(particle_colors.shape)
 
 ts = np.linspace(0, 1, len(Xs_saves))
 ts_i = np.asarray([0, 260, 580, 700, 750, 900, 1400, len(Xs_saves)-1])# + 380+50
-
+death_color = [0.5, 0.5, 0.5, 1.]
 for k in range(K):
     Xs_saves[mute_cells_ts[:, k]==0, k] = np.nan
-    particle_colors[mute_cells_ts[:, k]==0, k] = [0.5, 0.5, 0.5, 1.0] # show which cells are about to die
+    particle_colors[mute_cells_ts[:, k]==0, k] = death_color # show which cells are about to die
 
 # Draw one surface per timepoint and zorder it properly
 for j in range(len(ts_i)-1):
@@ -151,9 +151,9 @@ class HandlerSlices(HandlerBase):
         return artists
 
 handles = [Trajectories(),
-           Line2D([], [], color=(0.45, 0.45, 0.45), lw=3.5, solid_capstyle="round"),
+           Line2D([], [], color=death_color, lw=3.5, solid_capstyle="round"),
            Slices()]
-labels = ["Cell trajectories", "Perturbed cells", "Time slices"]
+labels = ["Cells (coloured by phenotype proximity)", "Perturbed cells", "Time slices"]
 
 fig_leg = plt.figure(figsize=(1, 1))
 leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerFan(), Slices: HandlerSlices()},
