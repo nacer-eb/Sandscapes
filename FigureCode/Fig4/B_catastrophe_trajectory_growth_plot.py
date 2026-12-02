@@ -48,6 +48,7 @@ ymax = y_0 + 60
 
 ax.locator_params(axis='x', nbins=20)
 ax.spines["bottom"].set_position(("data", y_0))
+ax.spines["bottom"].set_linestyle((0, (6, 4)))  # 6 pt dashes, 4 pt gaps
 ax.tick_params(axis="x", bottom=False, labelbottom=False)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
