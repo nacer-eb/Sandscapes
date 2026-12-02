@@ -15,7 +15,7 @@ data_h = np.load("run_save_growth.npz")
 Ss_saves_h = data_h['Ss_saves'][tmin:70000]#100000
 tmax = len(Ss_saves_h)
 
-gamma_points_h = np.asarray([1500, 8200, 20000, 38000, tmax-1])
+gamma_points_h = np.asarray([1500, 8200, tmax-1])
 print(gamma_points_h)
 
 z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
@@ -34,12 +34,12 @@ print(gamma_vlines)
 for vline in gamma_vlines[:-1]:
     ax.axvline(vline, color="grey", lw=1)
 
-ax.axhspan(92.55, 100, color="0.5", alpha=0.1, linewidth=0)                          # light fill
-ax.axhspan(92.55, 100, facecolor="none", edgecolor="0.5", hatch="///", linewidth=0)   # hatch on top
-
 ax.set_ylabel(r"$\tilde{z}_2$", fontsize=34)
 
-y_0 = np.mean(z_h[-10000:, 1])
+ax.axhspan(92.55, 100, color="0.5", alpha=0.1, linewidth=0)                           # light fill
+ax.axhspan(92.55, 100, facecolor="none", edgecolor="0.5", hatch="///", linewidth=0)    # hatch on top
+
+y_0 = 98.250 #np.mean(z_h[-10000:, 1])
 
 #dy = 
 ymin = y_0 - 50

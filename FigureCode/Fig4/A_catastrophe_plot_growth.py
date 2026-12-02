@@ -102,6 +102,9 @@ starts_y0    = np.c_[np.linspace(X.min(), X.max(), n_x), np.full(n_x, Y.min())]
 
 start_points = np.vstack([starts_x2000, starts_y0])
 
+ax.axhline(98.25, color="k", linestyle="--", zorder=10)
+#ax.axvline(1165, color="k", linestyle="--", zorder=10)
+
 ax.streamplot(
     X, Y, U, V,
     color=(1, 1, 1, 1.),
@@ -124,17 +127,6 @@ ax.streamplot(
     maxlength=slinesize,
     integration_direction="forward"
 )
-
-# the fp of the dynamics
-data_h = np.load("run_save_growth.npz")
-Ss_saves_h = data_h['Ss_saves'][:70000]#100000
-tmax = len(Ss_saves_h)
-
-gamma_points_h = np.asarray([1500, 8200, 20000, 38000, tmax-1])
-
-z_h = Ss_saves_h/Ss_saves_h[:, -1][:, None]
-ax.scatter(z_h[gamma_points_h, 0], z_h[gamma_points_h, 1], color="k", s=20)
-
 
 
 ax.set_axisbelow(False)
@@ -169,3 +161,29 @@ import os
 os.makedirs("Fig", exist_ok=True)
 #plt.show()
 plt.savefig("Fig/A_catastrophe_plot_growth.png")
+
+
+
+##################
+## TEMP: detailed zoom
+x_lim, y_lim = (1100, 1200), (90, 110)
+n = 80
+
+xs_z, ys_z = np.linspace(*x_lim, n), np.linspace(*y_lim, n)
+Xz, Yz = np.meshgrid(xs_z, ys_z)
+dz_z = jax.vmap(calculate_growth_grad, in_axes=(0, None, None, None))(
+jnp.asarray(np.c_[Xz.ravel(), Yz.ravel()]), XIs[0], XIs, beta)
+dz_z = np.asarray(dz_z)
+Uz, Vz = dz_z[:, 0].reshape(n, n), dz_z[:, 1].reshape(n, n)
+
+
+fig_z, ax_z = plt.subplots(figsize=(12, 6))
+ax_z.streamplot(Xz, Yz, Uz, Vz, density=3, color=np.hypot(Uz, Vz), cmap="viridis", linewidth=1)
+
+ax_z.axhline(98.25, color="k", linestyle="--", zorder=10)
+ax_z.axvline(1165, color="k", linestyle="--", zorder=10)
+
+ax_z.set_xlim(*x_lim); ax_z.set_ylim(*y_lim)
+ax_z.set_xlabel(r"$\tilde{z}_1$"); ax_z.set_ylabel(r"$\tilde{z}_2$")
+fig_z.savefig(f"Fig/tmp_zoom_x{x_lim[0]}-{x_lim[1]}_y{y_lim[0]}-{y_lim[1]}.png", dpi=200, bbox_inches="tight")
+plt.close(fig_z)
