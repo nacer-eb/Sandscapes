@@ -235,9 +235,15 @@ handles = [Phenotypes(),
            Line2D([], [], color="red", lw=2, marker="o", ms=6)]
 labels = ["Phenotypes", "Progenitor", "Trajectories", r"Analytical approximation"]
 
-fig_leg = plt.figure(figsize=(1, 1))  # size doesn't matter, the crop fits it to the legend
-fig_leg.legend(handles, labels, handler_map={Phenotypes: HandlerStars()},
-               loc="center", ncol=4, frameon=False,
-               fontsize=15, handlelength=2.0, columnspacing=2.0)
+fig_leg = plt.figure(figsize=(1, 1))
+leg = fig_leg.legend(handles, labels, handler_map={Phenotypes: HandlerStars()},
+                     loc="center", ncol=4, fontsize=15, handlelength=2.0, columnspacing=2.0,
+                     borderpad=0.8, frameon=True, framealpha=0.75,
+                     facecolor=(245/255, 248/255, 252/255), edgecolor=(0.6, 0.65, 0.72))
+
+frame = leg.get_frame()
+frame.set_boxstyle("round,pad=0.3,rounding_size=0.9")  # softer, rounder corners
+frame.set_linewidth(1.2)
+
 fig_leg.savefig("Fig/D_legend.svg", bbox_inches="tight", transparent=True)
 plt.close(fig_leg)
