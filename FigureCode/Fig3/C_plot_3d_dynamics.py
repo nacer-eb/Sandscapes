@@ -153,7 +153,7 @@ class HandlerSlices(HandlerBase):
 handles = [Trajectories(),
            Line2D([], [], color=death_color, lw=3.5, solid_capstyle="round"),
            Slices()]
-labels = ["Cells (coloured by phenotype proximity)", "Perturbed cells", "Time slices"]
+labels = ["Units (coloured by phenotype proximity)", "Perturbed units", "Time slices"]
 
 fig_leg = plt.figure(figsize=(1, 1))
 leg = fig_leg.legend(handles, labels, handler_map={Trajectories: HandlerFan(), Slices: HandlerSlices()},
