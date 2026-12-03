@@ -101,14 +101,15 @@ class HandlerSquare(HandlerBase):
     def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
         s = 1.1 * height
         x0, y0 = width / 2 - xdescent - s / 2, height / 2 - ydescent - s / 2
-        return [Rectangle((x0, y0), s, s, transform=trans, **orig_handle.kw)]
+        fill = Rectangle((x0, y0), s, s, transform=trans, lw=0, **orig_handle.kw)                  # fill (+ hatch)
+        border = Rectangle((x0, y0), s, s, transform=trans, fill=False, edgecolor="0.6", lw=0.8)  # outline
+        return [fill, border]
 
 trajectory = Line2D([], [], color="white", lw=5, solid_capstyle="round",
                     path_effects=[pe.Stroke(linewidth=7.5, foreground="0.55"), pe.Normal()])
-edge = dict(edgecolor="0.6", lw=0.8)
-right_handles = [Square(facecolor=pink, **edge),
-                 Square(facecolor=(0.5, 0.5, 0.5, 0.3), hatch="////", edgecolor="0.41", lw=0.8),
-                 Square(facecolor=blue, **edge)]
+right_handles = [Square(facecolor=pink),
+                 Square(facecolor=(0.5, 0.5, 0.5, 0.3), hatch="////", edgecolor=(0.03, 0.03, 0.03, 0.9)),  # edgecolor = hatch colour
+                 Square(facecolor=blue)]
 right_labels = [r"Choice-like ($\xi_3$)", "Flip-like", r"Choice-like ($\xi_2$)"]
 
 common = dict(frameon=False, handlelength=2.0, handleheight=1.2, handletextpad=0.5, borderpad=0.0,

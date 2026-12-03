@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T18:00:30.669413</dc:date>
+    <dc:date>2026-12-03T15:19:59.094702</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -44,7 +44,16 @@ L 169.40625 31.834453
 L 169.40625 14.921953 
 L 152.49375 14.921953 
 z
-" style="fill: #f0d2db; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter"/>
+" style="fill: #f0d2db"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 152.49375 31.834453 
+L 169.40625 31.834453 
+L 169.40625 14.921953 
+L 152.49375 14.921953 
+L 152.49375 31.834453 
+z
+" style="fill: none; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Choice-like ($\xi_3$) -->
@@ -368,13 +377,22 @@ z
      <use xlink:href="#DejaVuSerif-29" transform="translate(721.430452 0.015625)"/>
     </g>
    </g>
-   <g id="patch_4">
+   <g id="patch_5">
     <path d="M 152.49375 55.203984 
 L 169.40625 55.203984 
 L 169.40625 38.291484 
 L 152.49375 38.291484 
 z
-" style="fill: url(#hd4f6b41966); fill-opacity: 0.3; stroke: #696969; stroke-width: 0.8; stroke-linejoin: miter"/>
+" style="fill: url(#h0c2fc62b29); fill-opacity: 0.3"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 152.49375 55.203984 
+L 169.40625 55.203984 
+L 169.40625 38.291484 
+L 152.49375 38.291484 
+L 152.49375 55.203984 
+z
+" style="fill: none; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
     <!-- Flip-like -->
@@ -450,13 +468,22 @@ z
      <use xlink:href="#DejaVuSerif-65" transform="translate(355.712891 0)"/>
     </g>
    </g>
-   <g id="patch_5">
+   <g id="patch_7">
     <path d="M 152.49375 78.573516 
 L 169.40625 78.573516 
 L 169.40625 61.661016 
 L 152.49375 61.661016 
 z
-" style="fill: #cce0f5; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter"/>
+" style="fill: #cce0f5"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 152.49375 78.573516 
+L 169.40625 78.573516 
+L 169.40625 61.661016 
+L 152.49375 61.661016 
+L 152.49375 78.573516 
+z
+" style="fill: none; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_3">
     <!-- Choice-like ($\xi_2$) -->
@@ -694,7 +721,7 @@ z
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="md7a94974b5" d="M 0 6 
+     <path id="m3168c21bfd" d="M 0 6 
 C 1.591219 6 3.117479 5.367802 4.242641 4.242641 
 C 5.367802 3.117479 6 1.591219 6 0 
 C 6 -1.591219 5.367802 -3.117479 4.242641 -4.242641 
@@ -707,12 +734,12 @@ z
 " style="stroke: #404040; stroke-width: 1.2"/>
     </defs>
     <g>
-     <use xlink:href="#md7a94974b5" x="21.54" y="59.439141" style="fill: #e6b3bf; stroke: #404040; stroke-width: 1.2"/>
+     <use xlink:href="#m3168c21bfd" x="21.54" y="59.439141" style="fill: #e6b3bf; stroke: #404040; stroke-width: 1.2"/>
     </g>
    </g>
    <g id="line2d_3">
     <defs>
-     <path id="m1a52f19dc9" d="M 0 6 
+     <path id="mc079e3f003" d="M 0 6 
 C 1.591219 6 3.117479 5.367802 4.242641 4.242641 
 C 5.367802 3.117479 6 1.591219 6 0 
 C 6 -1.591219 5.367802 -3.117479 4.242641 -4.242641 
@@ -725,12 +752,12 @@ z
 " style="stroke: #404040; stroke-width: 1.2"/>
     </defs>
     <g>
-     <use xlink:href="#m1a52f19dc9" x="29.94" y="59.439141" style="fill: #4a8fda; stroke: #404040; stroke-width: 1.2"/>
+     <use xlink:href="#mc079e3f003" x="29.94" y="59.439141" style="fill: #4a8fda; stroke: #404040; stroke-width: 1.2"/>
     </g>
    </g>
    <g id="line2d_4">
     <defs>
-     <path id="m4040e1cb85" d="M 0 6 
+     <path id="mefb317cf1c" d="M 0 6 
 C 1.591219 6 3.117479 5.367802 4.242641 4.242641 
 C 5.367802 3.117479 6 1.591219 6 0 
 C 6 -1.591219 5.367802 -3.117479 4.242641 -4.242641 
@@ -743,7 +770,7 @@ z
 " style="stroke: #404040; stroke-width: 1.2"/>
     </defs>
     <g>
-     <use xlink:href="#m4040e1cb85" x="38.34" y="59.439141" style="fill: #888888; stroke: #404040; stroke-width: 1.2"/>
+     <use xlink:href="#mefb317cf1c" x="38.34" y="59.439141" style="fill: #888888; stroke: #404040; stroke-width: 1.2"/>
     </g>
    </g>
    <g id="text_5">
@@ -859,7 +886,7 @@ z
   </g>
  </g>
  <defs>
-  <pattern id="hd4f6b41966" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+  <pattern id="h0c2fc62b29" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
    <rect x="0" y="0" width="73" height="73" fill="#808080"/>
    <path d="M -36 36 
 L 36 -36 
@@ -911,7 +938,7 @@ M 33 105
 L 105 33 
 M 36 108 
 L 108 36 
-" style="fill: #696969; stroke: #696969; stroke-width: 0.8; stroke-linecap: butt; stroke-linejoin: miter"/>
+" style="fill: #080808; stroke: #080808; stroke-width: 0.8; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 0.9"/>
   </pattern>
  </defs>
 </svg>
