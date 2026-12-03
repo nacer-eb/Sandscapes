@@ -157,7 +157,8 @@ print(gamma_points)
 gamma_points = jnp.asarray([z_h[gamma_points_indx[0], :-1],
                             z_h[gamma_points_indx[1], :-1],
                             [1.04866056e+03, 9.25558761e+01 ]]) 
-# just picked a bit away so the saddle is visible for #3, since the system is very close to the bifurcation
+# just picked a bit away so the saddle is visible for #3, since the system is very close to the bifurcation, #
+# the topology remains easy to see with a streamplot, but harder to draw with like manifolds/attractor/saddles
 
 
 for gamma_point_i in tqdm.tqdm([2]):
