@@ -11,7 +11,7 @@ from matplotlib.colors import ListedColormap
 
 import argparse
 parser = argparse.ArgumentParser(description="Generate dataset and NCA from SEED")
-parser.add_argument("--SEED", type=int, required=False, default=2, help="Run id (0, 1, ..) ")
+parser.add_argument("--SEED", type=int, required=False, default=41, help="Run id (0, 1, ..) ")
 args = parser.parse_args()
 SEED = args.SEED #2 is dflt
 
@@ -76,18 +76,17 @@ def compute_pearson_residuals(data, gene_names, min_cells=3):
 import anndata as ad
 import numpy as np
 
+print("Loading data..")
 adata = ad.read_h5ad("/localhome/nacer/suo2022/Suo2022_PanFetalImmune/PAN.A01.v01.raw_count.20210429.PFI.embedding.h5ad")
-
-ss = 1
-# In case the data is too dense, subsample (only if testing on limited hardware)
-data = adata[::ss].X.toarray()
+data = adata.X #.toarray()
 
 # annotation
 gene_names = np.asarray(adata.var["GeneName"].to_numpy(), dtype=str)
-time_labels = np.asarray(adata.obs["age"], dtype=float)[::ss] # careful with nans
-ct_labels = np.asarray(adata.obs["anno_lvl_2_final_clean"].to_numpy(), dtype=str)[::ss] # some nans here too
+time_labels = np.asarray(adata.obs["age"], dtype=float) # careful with nans
+ct_labels = np.asarray(adata.obs["anno_lvl_2_final_clean"].to_numpy(), dtype=str) # some nans here too
 
 
+print("Starting to filter genes")
 # Filter Confounding Genes
 mask_out_mt = ~np.strings.startswith(np.strings.upper(gene_names), 'MT-')
 mask_out_rps = ~np.strings.startswith(np.strings.upper(gene_names), 'RPS')
@@ -102,11 +101,12 @@ exclude_genes = [
 mask_out_specifics = ~np.isin(np.strings.upper(gene_names), exclude_genes)
 mask_out_confounding = mask_out_mt & mask_out_rps & mask_out_rpl & mask_out_specifics
 
-data = data[:, mask_out_confounding]
+#data = data[:, mask_out_confounding]
 gene_names = gene_names[mask_out_confounding]
 print("Filtered out", np.sum(~mask_out_confounding), "Confounding genes, MT, RPS, RPL and MATLAT1, ...")
 
 
+print("Filtering lowq cells and non-blood/immune celltypes..")
 # Filter low quality cells and non-blood/immune cell types
 
 # ---- Mask 1: QC ----
@@ -142,9 +142,12 @@ assert missing.size == 0, f"Labels not found in data: {missing}"
 # ---- Mask 3: combined ----
 mask_keep = mask_qc & mask_immune & ~np.isnan(time_labels)
 
-data = data[mask_keep]
+#data = data[mask_keep]
+rows_kept = np.flatnonzero(mask_keep) # working with sparse data format
 time_labels = time_labels[mask_keep]
 ct_labels = ct_labels[mask_keep]
+
+
 print("Filtered out", np.sum(~mask_keep), "cells: nan, low quality, doublets and non-immune/blood types")
 print("Kept", np.sum(mask_keep), "cells across", np.unique(ct_labels).size, "cell types")
 
@@ -194,19 +197,19 @@ for i, (n, c) in enumerate(zip(biological_order, counts)):
     print(f"  {i:2d} {n}: {c}")
 
 
+print("Subsampling...")
 
 ct_names = np.asarray(biological_order)
-SEED = 41
 # Data partitioning, to construct a balanced CT partition
 N_per_class = 200 # 20*3*len(ct_names) # 200 
 selected_labels = np.asarray([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) # take early hsc, late everything else
-indx = np.arange(len(data), dtype=int)
+indx = np.arange(len(rows_kept), dtype=int)
 
 indx_partitionned, Ls_partitionned_full = get_data_partition(indx, Ls, selected_labels,
                                                              N_per_class, replace=True, 
                                                              verbose=False, seed=SEED)
 
-data_partitionned = data[indx_partitionned]
+data_partitionned = data[rows_kept[indx_partitionned]][:, mask_out_confounding].toarray()  
 Ls_time_partitionned = Ls_time[indx_partitionned]
 Ls_partitionned = Ls[indx_partitionned]
 
