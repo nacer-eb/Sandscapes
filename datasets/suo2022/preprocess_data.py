@@ -74,22 +74,18 @@ def compute_pearson_residuals(data, gene_names, min_cells=3):
 # generate NCA
 
 import anndata as ad
-import pandas as pd
+import numpy as np
 
 adata = ad.read_h5ad("/localhome/nacer/suo2022/Suo2022_PanFetalImmune/PAN.A01.v01.raw_count.20210429.PFI.embedding.h5ad")
-gene_names = np.asarray(adata.obs["anno_lvl_2_final_clean"].to_numpy(), dtype=str)
 
-
-time_labels = np.asarray(adata.obs["age"], dtype=float) # careful with nans
-ct_labels = np.asarray(adata.obs["anno_lvl_2_final_clean"].to_numpy(), dtype=str) # some nans here too
-
-
-
-
+ss = 1
 # In case the data is too dense, subsample (only if testing on limited hardware)
-data = adata.X.toarray()
+data = adata[::ss].X.toarray()
 
-
+# annotation
+gene_names = np.asarray(adata.var["GeneName"].to_numpy(), dtype=str)
+time_labels = np.asarray(adata.obs["age"], dtype=float)[::ss] # careful with nans
+ct_labels = np.asarray(adata.obs["anno_lvl_2_final_clean"].to_numpy(), dtype=str)[::ss] # some nans here too
 
 
 # Filter Confounding Genes
@@ -113,26 +109,107 @@ print("Filtered out", np.sum(~mask_out_confounding), "Confounding genes, MT, RPS
 
 # Filter low quality cells and non-blood/immune cell types
 
+# ---- Mask 1: QC ----
+bad_qc = ["nan", "HIGH_MITO", "LOW_QUALITY", "LOW_QUALITY_MACROPHAGE",
+          "LOW_QUALITY_MID_ERY_(HIGH_RIBO)", "LOW_Q_INCONSISTENT",
+          "PLACENTAL_CONTAMINANTS"]
+mask_out_bad_qc = ~np.isin(ct_labels, bad_qc)
+mask_out_doublets = ~np.strings.startswith(ct_labels, "DOUBLET")
+mask_qc = mask_out_bad_qc & mask_out_doublets
+
+# ---- Mask 2: immune + blood ----
+immune_blood = [
+    "HSC_MPP", "CYCLING_MPP", "LMPP_MLP", "CMP", "GMP", "MEP", "MEMP", "CYCLING_MEMP",
+    "EARLY_ERY", "MID_ERY", "LATE_ERY", "YS_ERY", "CYCLING_YS_ERY", "EARLY_MK", "LATE_MK",
+    "PRE_PRO_B", "PRO_B", "LATE_PRO_B", "LARGE_PRE_B", "SMALL_PRE_B", "IMMATURE_B",
+    "MATURE_B", "B1", "PLASMA_B", "CYCLING_B",
+    "DN(early)_T", "DN(P)_T", "DN(Q)_T", "DP(P)_T", "DP(Q)_T", "ABT(ENTRY)",
+    "CD4+T", "CD8+T", "CD8AA", "TREG", "TYPE_1_INNATE_T", "TYPE_3_INNATE_T", "CYCLING_T",
+    "NK", "CYCLING_NK", "ILC2", "ILC3", "CYCLING_ILC",
+    "DC_PROGENITOR", "DC1", "DC2", "PRE_DC2", "AS_DC", "PDC", "CYCLING_PDC",
+    "CYCLING_DC", "MIGRATORY_DC", "LANGERHANS_CELLS",
+    "MOP", "PROMONOCYTE", "MONOCYTE_I_CXCR4", "MONOCYTE_II_CCR2", "MONOCYTE_III_IL1B",
+    "MACROPHAGE_ERY", "MACROPHAGE_IRON_RECYCLING", "MACROPHAGE_KUPFFER_LIKE",
+    "MACROPHAGE_LYVE1_HIGH", "MACROPHAGE_MHCII_HIGH", "MACROPHAGE_PERI",
+    "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2", "OSTEOCLAST",
+    "PROMYELOCYTE", "MYELOCYTE", "NEUTROPHIL", "EOSINOPHIL_BASOPHIL", "MAST_CELL",
+]
+mask_immune = np.isin(ct_labels, immune_blood)
+
+missing = np.setdiff1d(bad_qc + immune_blood, ct_labels)
+assert missing.size == 0, f"Labels not found in data: {missing}"
+
+# ---- Mask 3: combined ----
+mask_keep = mask_qc & mask_immune & ~np.isnan(time_labels)
+
+data = data[mask_keep]
+time_labels = time_labels[mask_keep]
+ct_labels = ct_labels[mask_keep]
+print("Filtered out", np.sum(~mask_keep), "cells: nan, low quality, doublets and non-immune/blood types")
+print("Kept", np.sum(mask_keep), "cells across", np.unique(ct_labels).size, "cell types")
+
+
+# ---- Macrolabels ----
+macro_groups = {
+    "HSC": ["HSC_MPP", "CYCLING_MPP"],
+    "PROG": ["LMPP_MLP", "CMP", "GMP", "MEP", "MEMP", "CYCLING_MEMP",
+             "DC_PROGENITOR", "PRE_DC2", "MOP", "PROMONOCYTE",
+             "PROMYELOCYTE", "MYELOCYTE",
+             "PRE_PRO_B", "PRO_B", "LATE_PRO_B", "LARGE_PRE_B", "SMALL_PRE_B",
+             "DN(early)_T", "DN(P)_T", "DN(Q)_T", "DP(P)_T", "DP(Q)_T", "ABT(ENTRY)",
+             "EARLY_ERY", "EARLY_MK"],
+    "EOSINOPHIL_BASOPHIL": ["EOSINOPHIL_BASOPHIL"],
+    "MAST": ["MAST_CELL"],
+    "NEUTROPHIL": ["NEUTROPHIL"],
+    "ERYTHROID": ["MID_ERY", "LATE_ERY", "YS_ERY", "CYCLING_YS_ERY"],
+    "MEGAKARYOCYTE": ["LATE_MK"],
+    "MONOCYTE": ["MONOCYTE_I_CXCR4", "MONOCYTE_II_CCR2", "MONOCYTE_III_IL1B"],
+    "MACROPHAGE": ["MACROPHAGE_ERY", "MACROPHAGE_IRON_RECYCLING",
+                   "MACROPHAGE_KUPFFER_LIKE", "MACROPHAGE_LYVE1_HIGH",
+                   "MACROPHAGE_MHCII_HIGH", "MACROPHAGE_PERI",
+                   "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2", "OSTEOCLAST"],
+    "PDC": ["PDC", "CYCLING_PDC"],
+    "DC": ["DC1", "DC2", "AS_DC", "MIGRATORY_DC", "CYCLING_DC", "LANGERHANS_CELLS"],
+    "B": ["IMMATURE_B", "MATURE_B", "B1", "CYCLING_B", "PLASMA_B"],
+    "T": ["CD4+T", "CD8+T", "CD8AA", "TREG", "TYPE_1_INNATE_T", "TYPE_3_INNATE_T",
+          "CYCLING_T"],
+    "NK_ILC": ["NK", "CYCLING_NK", "ILC2", "ILC3", "CYCLING_ILC"],
+}
+macro_map = {fine: macro for macro, fines in macro_groups.items() for fine in fines}
+
+unmapped = np.setdiff1d(ct_labels, list(macro_map))
+assert unmapped.size == 0, f"Unmapped labels: {unmapped}"
+
+macrolabels = np.array([macro_map[ct] for ct in ct_labels])
+
+# ---- Integer labels in biological order ----
+biological_order = list(macro_groups)
+order_idx = {name: i for i, name in enumerate(biological_order)}
+Ls = np.array([order_idx[m] for m in macrolabels])
+time_order, Ls_time = np.unique(time_labels, return_inverse=True)
+
+counts = np.bincount(Ls, minlength=len(biological_order))
+print("Reduced", np.unique(ct_labels).size, "labels to", len(biological_order))
+for i, (n, c) in enumerate(zip(biological_order, counts)):
+    print(f"  {i:2d} {n}: {c}")
 
 
 
-
+ct_names = np.asarray(biological_order)
+SEED = 41
 # Data partitioning, to construct a balanced CT partition
 N_per_class = 200 # 20*3*len(ct_names) # 200 
-selected_labels_full = np.asarray([0, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]) # take early hsc, late everything else
-selected_labels = np.arange(np.max(Ls)+1, dtype=int) # for now sample from everytime point
+selected_labels = np.asarray([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) # take early hsc, late everything else
 indx = np.arange(len(data), dtype=int)
 
-indx_partitionned, Ls_partitionned_full = get_data_partition(indx, Ls_full, selected_labels_full,
-                                                             N_per_class, replace=True, verbose=False, seed=SEED)
+indx_partitionned, Ls_partitionned_full = get_data_partition(indx, Ls, selected_labels,
+                                                             N_per_class, replace=True, 
+                                                             verbose=False, seed=SEED)
 
 data_partitionned = data[indx_partitionned]
-Ls_time = time_labels[indx_partitionned]
+Ls_time_partitionned = Ls_time[indx_partitionned]
 Ls_partitionned = Ls[indx_partitionned]
-cell_clone_label_partitionned = cell_clone_label[indx_partitionned]
 
-# WARNING STATISTICS NOT UNIQUE is dangerous but EASIER TO DEAL WITH
-clone_stats_partitionned = clone_stats[cell_clone_label_partitionned] 
 
 # --- Normalize using Pearson Residuals ---
 data_residuals, data_partitionned, gene_names_filtered = compute_pearson_residuals(data_partitionned, gene_names)
@@ -159,24 +236,12 @@ import os; os.makedirs("tmp", exist_ok=True);
 plt.savefig(f"tmp/PlotHDGCellTypes_{SEED}.png")
 
 
+
 # Subsetting to top genes for PCA
 N_genes_kept = 2000
 mask_keep_genes = np.zeros((len(gene_names_filtered)), dtype=bool)
 mask_keep_genes[genes_high[:N_genes_kept]] = True # keep top genes
 print(f"In total {mask_keep_genes.sum()} genes kept")
-
-
-# Keep these genes because they are used to screen for progenitors in the analysis
-gene_markers = [
-    "Kit", "Ly6a", "Cd34", "Fcgr3", "Itga2b", "Itgb3", "Slamf1", 
-    "Il1rl1", "Itgb7", "Il3ra", "Itga2", "Il2rb", "Flt3", "Il7r", 
-    "Ccr9", "Itgam", "Ly6g", "Ptprc", "Cd3g", "Gypa", "Fcer1a"
-]
-marker_mask = np.isin(np.char.upper(gene_names_filtered), np.char.upper(gene_markers))
-print(f"{np.sum(marker_mask)} out of {len(gene_markers)} screening gene markers found")
-matching_genes = gene_names_filtered[marker_mask]
-print("Keeping ", matching_genes)
-mask_keep_genes[marker_mask] = True
 
 
 genes_names_high = gene_names_filtered[mask_keep_genes]
@@ -188,33 +253,26 @@ pca_components = pca.components_
 print(np.cumsum(pca.explained_variance_ratio_))
 
 embed_pca = pca.transform(data_preprocessed)
-
 from sklearn.neighbors import NeighborhoodComponentsAnalysis as NCA
 nca = NCA(n_components=3, verbose=True, max_iter=80, random_state=SEED).fit(embed_pca, Ls_partitionned)
 NCA_mtx = nca.components_
 embed_nca = nca.transform(embed_pca) # for speed i subsampled
 
-biological_order_colors = {
-    # --- 1. Progenitors (Kept the same) ---
-    'Undifferentiated': (0.05, 0.05, 0.05, 1.0),  # Light Grey 
-
-    # --- 2. Erythroid & Megakaryocytic (Kept the same) ---
-    'Erythroid':        (0.85, 0.05, 0.05, 1.0),  # Bright Solid Red
-    'Meg':              (0.60, 0.30, 0.10, 1.0),  # Deep Brown
-
-    # --- 3. Granulocytes (Maximum Contrast) ---
-    'Neutrophil':       (1.00, 0.55, 0.00, 1.0),  # Bright Orange (Perfect for massive populations)
-    'Eos':              (0.00, 0.80, 0.80, 1.0),  # Cyan / Bright Teal
-    'Baso':             (0.95, 0.85, 0.10, 1.0),  # Strong Gold / Yellow
-    'Mast':             (0.20, 0.80, 0.20, 1.0),  # The single True Green allowed
-
-    # --- 4. Monocytes & Dendritic Cells (Pinks & Purples) ---
-    'Monocyte':         (0.60, 0.40, 0.80, 1.0),  # Soft Purple / Lavender
-    'pDC':              (1.00, 0.10, 0.60, 1.0),  # Vibrant Hot Pink
-    'Ccr7_DC':          (0.750, 0.00, 0.750, 1.0),  # Very Dark Purple
-
-    # --- 5. Lymphoid Lineage ---
-    'Lymphoid':         (0.00, 0.30, 0.90, 1.0)   # Strong Solid Blue
+biological_order_colors ={
+    'HSC':                 (0.05, 0.05, 0.05, 1.0),
+    'PROG':                (0.55, 0.55, 0.55, 1.0),
+    'EOSINOPHIL_BASOPHIL': (0.00, 0.80, 0.80, 1.0),
+    'MAST':                (0.20, 0.80, 0.20, 1.0),
+    'NEUTROPHIL':          (1.00, 0.55, 0.00, 1.0),
+    'ERYTHROID':           (0.85, 0.05, 0.05, 1.0),
+    'MEGAKARYOCYTE':       (0.60, 0.30, 0.10, 1.0),
+    'MONOCYTE':            (0.60, 0.40, 0.80, 1.0),
+    'MACROPHAGE':          (0.30, 0.10, 0.55, 1.0),
+    'PDC':                 (1.00, 0.10, 0.60, 1.0),
+    'DC':                  (0.75, 0.00, 0.75, 1.0),
+    'B':                   (0.00, 0.30, 0.90, 1.0),
+    'T':                   (0.05, 0.10, 0.45, 1.0),
+    'NK_ILC':              (0.45, 0.70, 1.00, 1.0),
 }
 
 
@@ -244,15 +302,10 @@ ax.set_title("PCA")
 plt.savefig(f"tmp/pca_{SEED}.png")
 
 
-for i in np.unique(Ls_time):
-    print(np.sum(Ls_time==i), i, "TIME : (", i, ")")
-
-
 # Save
 np.savez(f"data_preprocessed_{SEED}.npz",
          XI=data_preprocessed, XI_pca=embed_pca, XI_NCA=embed_nca,
          NCA_mtx=NCA_mtx, pca_components=pca_components, 
-         Ls=Ls_partitionned, Ls_time=Ls_time, clone_stats_partitionned=clone_stats_partitionned,
-         clone_stats=clone_stats, cell_clone_label_partitionned=cell_clone_label_partitionned,
+         Ls=Ls_partitionned, Ls_time=Ls_time_partitionned,
          cmap=cmap, ct_names=ct_names, gene_names_high=genes_names_high,
-         indx_partitionned=indx_partitionned, allow_pickle=True)
+         indx_partitionned=indx_partitionned, time_order=time_order)
