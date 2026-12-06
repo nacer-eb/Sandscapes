@@ -32,12 +32,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run cell simulation parameter sweep.")
 
     parser.add_argument("--run_id", type=int, required=False, default="0", help="Run id (0, 1, ..) ")
-    parser.add_argument("--beta_factor", type=float, required=False, default="40.0", help="Beta parameter for the run (0.005) ")
+    parser.add_argument("--beta_factor", type=float, required=False, default="33.0", help="Beta parameter for the run (0.005) ")
     parser.add_argument("--K", type=int, required=False, default="200000", help="Number of cells (1000)")
     parser.add_argument("--a", type=int, required=False, default="50", help="Growth timescale - Simulation time = K//a")
-    parser.add_argument("--noise_level", type=float, required=False, default="2.0", help="Noise level for the run (2.0)")
+    parser.add_argument("--noise_level", type=float, required=False, default="1.9", help="Noise level for the run (2.0)")
     parser.add_argument("--datafile", type=str, required=False,
-                        default="../../datasets/suo2022/data_preprocessed_0.npz", help="Path to datafile")
+                        default="../../datasets/suo2022/data_preprocessed_41.npz", help="Path to datafile")
     parser.add_argument("--output_dir", type=str, required=False, default="data_suo2022/", help="Where to save the files (test_dir)")   
     args = parser.parse_args()
 

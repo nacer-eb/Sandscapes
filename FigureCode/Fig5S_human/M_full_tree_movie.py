@@ -3,7 +3,7 @@ import numpy as np
 import scipy.spatial.distance as distance
 import vedo
 
-SEED = 0
+SEED = 41
 # Load XI data
 datafile = f"../../datasets/suo2022/data_preprocessed_{SEED}.npz"
 runname_nca = "data_suo2022/worker_0.npz"
@@ -26,6 +26,9 @@ S_end = np.exp(-0.01 * distance.cdist(Ms_filtered_end, XI_NCA) ** 2) @ XI_onehot
 S_end_norm = S_end / np.sum(S_end, axis=-1)[:, None]
 Ls_end = np.argmax(S_end_norm, axis=-1)
 
+
+
+
 pastel_colors = np.array(cmap.colors)[:, :3]
 
 vid = vedo.Video("A_full_tree_movie.mp4", fps=30)
@@ -42,22 +45,24 @@ legend = vedo.LegendBox(cells_ct, nmax=len(cells_ct), markers=["o"] * len(cells_
                         pos='top-right', width=0.15, height=0.4)
 txt = vedo.Text2D("t="+str(t))
 
-cam = dict(
-    pos=(-394.588, 64.5286, 21.7649),
-    focal_point=(-18.6776, 5.98454, 8.61405),
-    viewup=(0.157110, 0.942644, 0.294514),
-    roll=17.4472,
-    distance=380.669,
-    clipping_range=(119.041, 700.382),
-)
-cam = dict(
-    pos=(-253.005, 51.2110, -196.374),
-    focal_point=(-18.6777, 5.98456, 8.61405),
-    viewup=(0.120283, 0.989446, 0.0808029),
-    roll=-1.05314,
-    distance=314.602,
-    clipping_range=(0.758325, 758.325),
-)
+
+def fit_camera(pts, center, size=(1920, 1080), view_angle=30.0, margin=0.65, flip=False):
+    _, _, Vt = np.linalg.svd(pts - pts.mean(0), full_matrices=False)
+    right, up = Vt[0], Vt[1]
+    back = np.cross(right, up) * (-1 if flip else 1)
+    right = right * (-1 if flip else 1)
+
+    tan_v = np.tan(np.deg2rad(view_angle) / 2)
+    tan_h = tan_v * size[0] / size[1]
+    rel = pts - center
+    x, y, z = rel @ right, rel @ up, rel @ back
+    D = np.max(np.maximum(z + margin * np.abs(x) / tan_h, z + margin * np.abs(y) / tan_v))
+    depth = D - z
+
+    return dict(pos=center + D * back, focal_point=center, viewup=up, distance=D,
+                clipping_range=(max(0.9 * depth.min(), 1e-3), 1.1 * depth.max()))
+cam = fit_camera(XI_NCA[:, :3], XI_NCA[Ls == 0, :3].mean(0))
+
 
 
 fig.show(*cells_ct, legend, txt, axes=0, camera=cam) # cam ?

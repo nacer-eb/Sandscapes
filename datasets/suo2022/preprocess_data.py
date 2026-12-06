@@ -118,20 +118,21 @@ mask_out_doublets = ~np.strings.startswith(ct_labels, "DOUBLET")
 mask_qc = mask_out_bad_qc & mask_out_doublets
 
 # ---- Mask 2: immune + blood ----
+# ---- Mask 2: immune + blood ----
 immune_blood = [
     "HSC_MPP", "CYCLING_MPP", "LMPP_MLP", "CMP", "GMP", "MEP", "MEMP", "CYCLING_MEMP",
-    "EARLY_ERY", "MID_ERY", "LATE_ERY", "YS_ERY", "CYCLING_YS_ERY", "EARLY_MK", "LATE_MK",
+    "EARLY_ERY", "MID_ERY", "LATE_ERY", "EARLY_MK", "LATE_MK",
     "PRE_PRO_B", "PRO_B", "LATE_PRO_B", "LARGE_PRE_B", "SMALL_PRE_B", "IMMATURE_B",
     "MATURE_B", "B1", "PLASMA_B", "CYCLING_B",
     "DN(early)_T", "DN(P)_T", "DN(Q)_T", "DP(P)_T", "DP(Q)_T", "ABT(ENTRY)",
     "CD4+T", "CD8+T", "CD8AA", "TREG", "TYPE_1_INNATE_T", "TYPE_3_INNATE_T", "CYCLING_T",
     "NK", "CYCLING_NK", "ILC2", "ILC3", "CYCLING_ILC",
     "DC_PROGENITOR", "DC1", "DC2", "PRE_DC2", "AS_DC", "PDC", "CYCLING_PDC",
-    "CYCLING_DC", "MIGRATORY_DC", "LANGERHANS_CELLS",
+    "CYCLING_DC", "MIGRATORY_DC",
     "MOP", "PROMONOCYTE", "MONOCYTE_I_CXCR4", "MONOCYTE_II_CCR2", "MONOCYTE_III_IL1B",
     "MACROPHAGE_ERY", "MACROPHAGE_IRON_RECYCLING", "MACROPHAGE_KUPFFER_LIKE",
     "MACROPHAGE_LYVE1_HIGH", "MACROPHAGE_MHCII_HIGH", "MACROPHAGE_PERI",
-    "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2", "OSTEOCLAST",
+    "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2",
     "PROMYELOCYTE", "MYELOCYTE", "NEUTROPHIL", "EOSINOPHIL_BASOPHIL", "MAST_CELL",
 ]
 mask_immune = np.isin(ct_labels, immune_blood)
@@ -153,30 +154,33 @@ print("Kept", np.sum(mask_keep), "cells across", np.unique(ct_labels).size, "cel
 
 
 # ---- Macrolabels ----
+# ---- Macrolabels ----
 macro_groups = {
     "HSC": ["HSC_MPP", "CYCLING_MPP"],
     "PROG": ["LMPP_MLP", "CMP", "GMP", "MEP", "MEMP", "CYCLING_MEMP",
              "DC_PROGENITOR", "PRE_DC2", "MOP", "PROMONOCYTE",
              "PROMYELOCYTE", "MYELOCYTE",
-             "PRE_PRO_B", "PRO_B", "LATE_PRO_B", "LARGE_PRE_B", "SMALL_PRE_B",
+             "PRE_PRO_B", "PRO_B", "LATE_PRO_B", "LARGE_PRE_B", "SMALL_PRE_B", "IMMATURE_B",
              "DN(early)_T", "DN(P)_T", "DN(Q)_T", "DP(P)_T", "DP(Q)_T", "ABT(ENTRY)",
-             "EARLY_ERY", "EARLY_MK"],
+             "EARLY_ERY", "MID_ERY", "EARLY_MK"],
     "EOSINOPHIL_BASOPHIL": ["EOSINOPHIL_BASOPHIL"],
     "MAST": ["MAST_CELL"],
     "NEUTROPHIL": ["NEUTROPHIL"],
-    "ERYTHROID": ["MID_ERY", "LATE_ERY", "YS_ERY", "CYCLING_YS_ERY"],
+    "ERYTHROID": ["LATE_ERY"],
     "MEGAKARYOCYTE": ["LATE_MK"],
     "MONOCYTE": ["MONOCYTE_I_CXCR4", "MONOCYTE_II_CCR2", "MONOCYTE_III_IL1B"],
     "MACROPHAGE": ["MACROPHAGE_ERY", "MACROPHAGE_IRON_RECYCLING",
                    "MACROPHAGE_KUPFFER_LIKE", "MACROPHAGE_LYVE1_HIGH",
                    "MACROPHAGE_MHCII_HIGH", "MACROPHAGE_PERI",
-                   "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2", "OSTEOCLAST"],
+                   "MACROPHAGE_PROLIFERATING", "MACROPHAGE_TREM2"],
     "PDC": ["PDC", "CYCLING_PDC"],
-    "DC": ["DC1", "DC2", "AS_DC", "MIGRATORY_DC", "CYCLING_DC", "LANGERHANS_CELLS"],
-    "B": ["IMMATURE_B", "MATURE_B", "B1", "CYCLING_B", "PLASMA_B"],
+    "DC": ["DC1", "DC2", "AS_DC", "MIGRATORY_DC", "CYCLING_DC"],
+    "B": ["MATURE_B", "B1", "CYCLING_B"],
+    "PLASMA": ["PLASMA_B"],
     "T": ["CD4+T", "CD8+T", "CD8AA", "TREG", "TYPE_1_INNATE_T", "TYPE_3_INNATE_T",
           "CYCLING_T"],
-    "NK_ILC": ["NK", "CYCLING_NK", "ILC2", "ILC3", "CYCLING_ILC"],
+    "NK": ["NK", "CYCLING_NK"],
+    "ILC": ["ILC2", "ILC3", "CYCLING_ILC"],
 }
 macro_map = {fine: macro for macro, fines in macro_groups.items() for fine in fines}
 
@@ -202,7 +206,7 @@ print("Subsampling...")
 ct_names = np.asarray(biological_order)
 # Data partitioning, to construct a balanced CT partition
 N_per_class = 200 # 20*3*len(ct_names) # 200 
-selected_labels = np.asarray([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) # take early hsc, late everything else
+selected_labels = np.setdiff1d(np.arange(len(ct_names)), [1])
 indx = np.arange(len(rows_kept), dtype=int)
 
 indx_partitionned, Ls_partitionned_full = get_data_partition(indx, Ls, selected_labels,
@@ -261,23 +265,24 @@ nca = NCA(n_components=3, verbose=True, max_iter=80, random_state=SEED).fit(embe
 NCA_mtx = nca.components_
 embed_nca = nca.transform(embed_pca) # for speed i subsampled
 
-biological_order_colors ={
-    'HSC':                 (0.05, 0.05, 0.05, 1.0),
-    'PROG':                (0.55, 0.55, 0.55, 1.0),
-    'EOSINOPHIL_BASOPHIL': (0.00, 0.80, 0.80, 1.0),
-    'MAST':                (0.20, 0.80, 0.20, 1.0),
-    'NEUTROPHIL':          (1.00, 0.55, 0.00, 1.0),
-    'ERYTHROID':           (0.85, 0.05, 0.05, 1.0),
-    'MEGAKARYOCYTE':       (0.60, 0.30, 0.10, 1.0),
-    'MONOCYTE':            (0.60, 0.40, 0.80, 1.0),
-    'MACROPHAGE':          (0.30, 0.10, 0.55, 1.0),
-    'PDC':                 (1.00, 0.10, 0.60, 1.0),
-    'DC':                  (0.75, 0.00, 0.75, 1.0),
-    'B':                   (0.00, 0.30, 0.90, 1.0),
-    'T':                   (0.05, 0.10, 0.45, 1.0),
-    'NK_ILC':              (0.45, 0.70, 1.00, 1.0),
+biological_order_colors = {
+    'HSC':                 (0.05, 0.05, 0.05, 1.0),  # Near Black
+    'PROG':                (0.55, 0.55, 0.55, 1.0),  # Mid Grey
+    'EOSINOPHIL_BASOPHIL': (0.00, 0.80, 0.80, 1.0),  # Cyan / Bright Teal
+    'MAST':                (0.20, 0.80, 0.20, 1.0),  # True Green
+    'NEUTROPHIL':          (1.00, 0.55, 0.00, 1.0),  # Bright Orange
+    'ERYTHROID':           (0.85, 0.05, 0.05, 1.0),  # Bright Solid Red
+    'MEGAKARYOCYTE':       (0.60, 0.30, 0.10, 1.0),  # Deep Brown
+    'MONOCYTE':            (0.60, 0.40, 0.80, 1.0),  # Soft Purple / Lavender
+    'MACROPHAGE':          (0.30, 0.10, 0.55, 1.0),  # Deep Indigo / Violet
+    'PDC':                 (1.00, 0.10, 0.60, 1.0),  # Vibrant Hot Pink
+    'DC':                  (0.75, 0.00, 0.75, 1.0),  # Magenta Purple
+    'B':                   (0.00, 0.30, 0.90, 1.0),  # Strong Solid Blue
+    'PLASMA':              (0.95, 0.85, 0.10, 1.0),  # Strong Gold
+    'T':                   (0.05, 0.10, 0.45, 1.0),  # Navy
+    'NK':                  (0.45, 0.70, 1.00, 1.0),  # Light Sky Blue
+    'ILC':                 (0.25, 0.50, 0.65, 1.0),  # Steel Blue
 }
-
 
 ordered_colors = [biological_order_colors[name] for name in ct_names]
 cmap = ListedColormap(ordered_colors, name='hematopoiesis_cmap')
