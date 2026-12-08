@@ -74,8 +74,8 @@ def cosmetic_3d(ax):
 
 
     # labels
-    ax.set_xlabel("x", labelpad=-10, fontsize=25)
-    ax.set_ylabel("y", labelpad=-10, fontsize=25)
+    ax.set_xlabel(r"$g_1$", labelpad=-10, fontsize=25)
+    ax.set_ylabel(r"$g_2$", labelpad=-10, fontsize=25)
 
     ax.set_zlim(np.float64(-0.020833333333333332), np.float64(1.0208333333333333))
     ax.view_init( azim= 26.002123648873255 , elev= 6.301249500708365 , roll= 0.0 )

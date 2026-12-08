@@ -68,8 +68,9 @@ def plot_ax(ax, X_0, d_x, d_y, beta, gamma, tmax, lr, noise_level, keys, plot_y)
     Ms_saves = training_loop(X_0, X_0, Is, jnp.asarray([beta]), gamma, tmax, lr, noise_level, keys) 
     tmax, K, N = Ms_saves.shape
 
-    ax.set_ylabel("y", labelpad=10)
-    ax.set_xlabel("x", labelpad=5)
+    ax.set_ylabel(r"$g_2$", labelpad=10)
+    ax.set_xlabel(r"$g_1$", labelpad=5)
+
     ax.set_xlim(-d_y/2.0-0.1, d_y/2.0+0.1)
     ax.set_ylim(-0.1, d_y+0.1)
 
