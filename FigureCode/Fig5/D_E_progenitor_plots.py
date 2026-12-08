@@ -90,7 +90,9 @@ for i, marker in enumerate(lin_bounds):
 ax.set_xticks(np.arange(len(lin_labels)))
 ax.set_xticklabels(list(lin_labels))
 ax.set_ylabel("Genetic Expression residuals")
-plt.subplots_adjust(left=0.15, bottom=0.215)
+#plt.subplots_adjust(left=0.15, bottom=0.215)
+
+plt.tight_layout()
 import os; os.makedirs("Fig", exist_ok=True)
 plt.savefig("Fig/D_LIN_GATE_1.png")
 
