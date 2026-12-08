@@ -50,8 +50,8 @@ matplotlib.rcParams.update({
     'font.size': 22,          # General text size
     'axes.titlesize': 28,     # Title size
     'axes.labelsize': 28,     # Axis label size (e.g., "Kit")
-    'xtick.labelsize': 22,    # Tick number size
-    'ytick.labelsize': 22,
+    'xtick.labelsize': 26,    # Tick number size
+    'ytick.labelsize': 26,
     'legend.fontsize': 24
 })
 
@@ -90,7 +90,7 @@ for i, marker in enumerate(lin_bounds):
 ax.set_xticks(np.arange(len(lin_labels)))
 ax.set_xticklabels(list(lin_labels))
 ax.set_ylabel("Genetic Expression residuals")
-plt.subplots_adjust(left=0.15, bottom=0.115)
+plt.subplots_adjust(left=0.15, bottom=0.215)
 import os; os.makedirs("Fig", exist_ok=True)
 plt.savefig("Fig/D_LIN_GATE_1.png")
 
