@@ -42,8 +42,8 @@ def get_cam_n_axes(grid, cam=None):
     axes = vedo.Axes(
         grid,
         show_ticks=True,
-        xtitle="g_1",
-        ytitle="g_2",
+        xtitle="x",
+        ytitle="y",
         xtitle_position=0.6,
         ytitle_position=0.6,
         ztitle_position=0.85,
