@@ -106,6 +106,10 @@ if __name__ == "__main__":
     
     Ms_saves_cpu_detail = np.zeros((len(t_saves), K, XI.shape[-1]), dtype=save_dtype);
 
+    w_t = jnp.asarray([3.0955705e-01, 4.9846968e-01, 1.9939541e-04, 2.7758455e+00, 8.1328444e-02,
+                    3.3765465e-01, 1.0533260e-01, 6.7224514e-01, 4.1819506e+00, 6.3147497e-01,
+                    6.8796816e+00, 3.4228694e-02, 2.7619278e-02, 7.2773755e-02])
+    w_mu = np.repeat(w_t, np.sum(Ls==0))
 
     print("Ms_saves_cpu_detail size", sizeof_fmt(Ms_saves_cpu_detail.nbytes), Ms_saves_cpu_detail.shape)
     for i in tqdm.tqdm(range(n_blocks)):
@@ -114,7 +118,7 @@ if __name__ == "__main__":
         t_offset = i*tmax_blocks
         Ms_saves_ = training_loop_linear_growth(X_0, X_STEM, XI[stem_mask], betas, gamma, tmax_blocks,
                                                 lr=0.03*2, noise_level=noise_level, keys=keys_block, growth_rate=a,
-                                                t_offset=t_offset)
+                                                t_offset=t_offset, w_mu=w_mu)
 
         # I have to do this because I'm subsampling
         start_idx = i * tmax_blocks

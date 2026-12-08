@@ -178,3 +178,26 @@ def training_loop_nosave(X_0, X_STEM, XI, betas, gamma, tmax, lr, noise_level, k
     
     Xs_final = jax.lax.fori_loop(0, tmax*len(betas), training_iter, X_0)
     return Xs_final
+
+@jax.jit
+def training_loop_linear_growth_nosave(X_0, X_STEM, XI, betas, gamma, tmax, lr, noise_level, keys, growth_rate, w_mu):
+    # keys should be of shape len(betas)*tmax
+
+    k = jnp.arange(len(X_0))
+    
+    @jax.jit
+    def training_iter(t, X):
+        mute_cells_ts = (k <= (growth_rate * t)) # no t_offset for now
+        beta = betas[t//tmax]
+        key = keys[t]
+        
+
+        grad = calculate_gradient(X, XI, beta, gamma, mute_cells_ts, w_mu)
+        X_new = X + ( lr*grad + jax.random.normal(key, shape=X.shape) * (1.0/10.0)**noise_level )
+
+        X_new_cond = (1-(mute_cells_ts[:, None]==0)) * X_new + (mute_cells_ts[:, None]==0) * X_STEM
+        return X_new_cond
+
+    
+    Xs_final = jax.lax.fori_loop(0, tmax*len(betas), training_iter, X_0)
+    return Xs_final
