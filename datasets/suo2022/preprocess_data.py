@@ -11,7 +11,7 @@ from matplotlib.colors import ListedColormap
 
 import argparse
 parser = argparse.ArgumentParser(description="Generate dataset and NCA from SEED")
-parser.add_argument("--SEED", type=int, required=False, default=41, help="Run id (0, 1, ..) ")
+parser.add_argument("--SEED", type=int, required=False, default=410, help="Run id (0, 1, ..) ")
 args = parser.parse_args()
 SEED = args.SEED #2 is dflt
 
@@ -205,7 +205,7 @@ print("Subsampling...")
 
 ct_names = np.asarray(biological_order)
 # Data partitioning, to construct a balanced CT partition
-N_per_class = 200 # 20*3*len(ct_names) # 200 
+N_per_class = 3*200 # 20*3*len(ct_names) # 200 
 selected_labels = np.setdiff1d(np.arange(len(ct_names)), [1])
 indx = np.arange(len(rows_kept), dtype=int)
 
@@ -245,7 +245,7 @@ plt.savefig(f"tmp/PlotHDGCellTypes_{SEED}.png")
 
 
 # Subsetting to top genes for PCA
-N_genes_kept = 2000
+N_genes_kept = 2*2000
 mask_keep_genes = np.zeros((len(gene_names_filtered)), dtype=bool)
 mask_keep_genes[genes_high[:N_genes_kept]] = True # keep top genes
 print(f"In total {mask_keep_genes.sum()} genes kept")
@@ -255,7 +255,7 @@ genes_names_high = gene_names_filtered[mask_keep_genes]
 data_preprocessed = data_residuals[:, mask_keep_genes]
 
 # PCA & NCA (the latter for visualization only)
-pca = PCA(n_components=100, random_state=SEED).fit(data_preprocessed)
+pca = PCA(n_components=3*100, random_state=SEED).fit(data_preprocessed)
 pca_components = pca.components_
 print(np.cumsum(pca.explained_variance_ratio_))
 

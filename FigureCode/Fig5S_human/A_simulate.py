@@ -31,13 +31,13 @@ import jax.numpy as jnp
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run cell simulation parameter sweep.")
 
-    parser.add_argument("--run_id", type=int, required=False, default="0", help="Run id (0, 1, ..) ")
-    parser.add_argument("--beta_factor", type=float, required=False, default="33.0", help="Beta parameter for the run (0.005) ")
+    parser.add_argument("--run_id", type=int, required=False, default="410", help="Run id (0, 1, ..) ")
+    parser.add_argument("--beta_factor", type=float, required=False, default="23.0", help="Beta parameter for the run (0.005) ")
     parser.add_argument("--K", type=int, required=False, default="200000", help="Number of cells (1000)")
     parser.add_argument("--a", type=int, required=False, default="50", help="Growth timescale - Simulation time = K//a")
     parser.add_argument("--noise_level", type=float, required=False, default="1.9", help="Noise level for the run (2.0)")
     parser.add_argument("--datafile", type=str, required=False,
-                        default="../../datasets/suo2022/data_preprocessed_41.npz", help="Path to datafile")
+                        default="../../datasets/suo2022/data_preprocessed_410.npz", help="Path to datafile")
     parser.add_argument("--output_dir", type=str, required=False, default="data_suo2022/", help="Where to save the files (test_dir)")   
     args = parser.parse_args()
 
@@ -106,10 +106,16 @@ if __name__ == "__main__":
     
     Ms_saves_cpu_detail = np.zeros((len(t_saves), K, XI.shape[-1]), dtype=save_dtype);
 
-    w_t = jnp.asarray([3.0955705e-01, 4.9846968e-01, 1.9939541e-04, 2.7758455e+00, 8.1328444e-02,
-                    3.3765465e-01, 1.0533260e-01, 6.7224514e-01, 4.1819506e+00, 6.3147497e-01,
-                    6.8796816e+00, 3.4228694e-02, 2.7619278e-02, 7.2773755e-02])
-    w_mu = np.repeat(w_t, np.sum(Ls==0))
+    
+    w_t = jnp.asarray([1.4778417e-01, 3.7197334e-01, 1.9708148e-03, 1.6117095e+00, 1.3443281e-01,
+                   2.3941053e-01, 9.7605780e-02, 5.9291583e-01, 4.3922038e+00, 6.0184497e-01,
+                   7.4397688e+00, 5.6958050e-02, 2.7580759e-02, 7.1692407e-02]) # balanced.npz
+
+    w_t = jnp.asarray([0.21024762, 0.41473445, 0.00712736, 2.0295005, 0.24161957,
+                   0.29777142, 0.19614692, 0.6945479, 2.4572842, 0.6594581,
+                   3.3033547, 0.09039549, 0.04974072, 0.10735183])
+    w_t = w_t*0 + 1.0
+    w_mu = jnp.repeat(w_t, jnp.sum(Ls==0))
 
     print("Ms_saves_cpu_detail size", sizeof_fmt(Ms_saves_cpu_detail.nbytes), Ms_saves_cpu_detail.shape)
     for i in tqdm.tqdm(range(n_blocks)):
