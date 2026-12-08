@@ -50,8 +50,8 @@ matplotlib.rcParams.update({
     'font.size': 22,          # General text size
     'axes.titlesize': 28,     # Title size
     'axes.labelsize': 28,     # Axis label size (e.g., "Kit")
-    'xtick.labelsize': 26,    # Tick number size
-    'ytick.labelsize': 26,
+    'xtick.labelsize': 30,    # Tick number size
+    'ytick.labelsize': 30,
     'legend.fontsize': 24
 })
 
