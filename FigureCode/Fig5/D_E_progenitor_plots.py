@@ -48,10 +48,10 @@ import matplotlib.patches as patches
 import matplotlib
 matplotlib.rcParams.update({
     'font.size': 22,          # General text size
-    'axes.titlesize': 28,     # Title size
-    'axes.labelsize': 28,     # Axis label size (e.g., "Kit")
-    'xtick.labelsize': 30,    # Tick number size
-    'ytick.labelsize': 30,
+    'axes.titlesize': 34,     # Title size
+    'axes.labelsize': 34,     # Axis label size (e.g., "Kit")
+    'xtick.labelsize': 36,    # Tick number size
+    'ytick.labelsize': 36,
     'legend.fontsize': 24
 })
 
