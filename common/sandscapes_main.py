@@ -160,6 +160,53 @@ def training_loop_linear_growth(X_0, X_STEM, XI, betas, gamma, tmax, lr, noise_l
 
 
 
+
+
+@jax.jit
+def _training_loop_linear_growth_grad(X_0, X_STEM, XI, betas, gamma, w_mu, tmax, lr, noise_level, keys, growth_rate, t_offset, tbeta_range):
+    # keys should be of shape len(betas)*tmax
+    k = jnp.arange(len(X_0))
+
+    @jax.jit
+    def training_iter(X, t):
+        mute_cells_ts = (k <= growth_rate * (t+t_offset))
+        beta = betas[t//tmax]
+        key = keys[t]
+
+        grad = calculate_gradient(X, XI, beta, gamma, mute_cells_ts, w_mu)
+        grad_mag = jnp.sqrt(jnp.linalg.norm(grad, axis=-1))
+        grad_mag = jnp.where(mute_cells_ts, grad_mag, jnp.nan)
+
+        X_new = X + ( lr*grad + jax.random.normal(key, shape=X.shape) * (1.0/10.0)**noise_level )
+
+        X_new_cond = (1-(mute_cells_ts[:, None]==0)) * X_new + (mute_cells_ts[:, None]==0) * X_STEM
+        return X_new_cond, (X_new_cond, grad_mag)
+        
+    _, (Xs_saves, grads_mag_saves) = jax.lax.scan(training_iter, X_0, tbeta_range)
+
+    return Xs_saves, grads_mag_saves
+
+
+# Wrapper
+def training_loop_linear_growth_grad(X_0, X_STEM, XI, betas, gamma, tmax, lr, noise_level, keys, growth_rate, t_offset, w_mu=None):
+    assert not jnp.isscalar(betas)
+    assert len(keys)==(len(betas)*tmax)
+
+
+    if w_mu is None:
+        w_mu = jnp.ones((len(XI)))
+        
+    tbeta_range = jnp.arange(tmax*len(betas), dtype=int)
+    assert X_0.shape[1] == XI.shape[1]
+
+    return _training_loop_linear_growth_grad(X_0, X_STEM, XI, betas, gamma, w_mu, tmax, lr, noise_level,
+                                        keys, growth_rate, t_offset, tbeta_range)
+
+
+
+
+
+
 @jax.jit
 def training_loop_nosave(X_0, X_STEM, XI, betas, gamma, tmax, lr, noise_level, keys, mute_cells_ts, w_mu):
     # keys should be of shape len(betas)*tmax

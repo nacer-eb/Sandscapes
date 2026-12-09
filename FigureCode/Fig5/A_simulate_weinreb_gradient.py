@@ -30,12 +30,12 @@ if __name__ == "__main__":
 
     parser.add_argument("--run_id", type=int, required=False, default="0", help="Run id (0, 1, ..) ")
     parser.add_argument("--beta", type=float, required=False, default="0.025", help="Beta parameter for the run (0.005) ")
-    parser.add_argument("--K", type=int, required=False, default="500000", help="Number of cells (1000)")
+    parser.add_argument("--K", type=int, required=False, default="250000", help="Number of cells (1000)")
     parser.add_argument("--a", type=int, required=False, default="50", help="Growth timescale - Simulation time = K//a")
     parser.add_argument("--noise_level", type=float, required=False, default="2.0", help="Noise level for the run (2.0)")
     parser.add_argument("--datafile", type=str, required=False,
                         default="../../datasets/weinreb/data_preprocessed_all_t_markers.npz", help="Path to datafile")
-    parser.add_argument("--output_dir", type=str, required=False, default="data_weinreb/", help="Where to save the files (test_dir)")   
+    parser.add_argument("--output_dir", type=str, required=False, default="/localhome/nacer/data_weinreb/", help="Where to save the files (test_dir)")   
     args = parser.parse_args()
 
     run_id = args.run_id
@@ -85,56 +85,32 @@ if __name__ == "__main__":
     print("Ms_saves_cpu_nca size", sizeof_fmt(Ms_saves_cpu_nca.nbytes), Ms_saves_cpu_nca.shape)
     grads_saves_cpu = np.zeros((tmax, K)); 
 
-
-    t_saves = np.concatenate((np.arange(-2000, 0, 250), np.asarray([-1])), axis=0)
-    t_saves_abs = t_saves % tmax # Translate negative indices into absolute step indices for the full simulation
-    print(f"The absolute saves are {t_saves_abs}")
-
-    w_mu = jnp.ones((len(XI[stem_mask])))
-
-    calculate_gradient_many_t = jax.vmap(calculate_gradient, in_axes=(0, None, None, None, 0, None))
     
-    Ms_saves_cpu_detail = np.zeros((len(t_saves), K, XI.shape[-1]));
-
-    print("Ms_saves_cpu_detail size", sizeof_fmt(Ms_saves_cpu_detail.nbytes), Ms_saves_cpu_detail.shape)
     for i in tqdm.tqdm(range(n_blocks)):
         keys_block = keys[i*tmax_blocks: (i+1)*tmax_blocks]
 
         t_offset = i*tmax_blocks
-        Ms_saves_ = training_loop_linear_growth(X_0, X_STEM, XI[stem_mask], betas, gamma, tmax_blocks,
+        Ms_saves_, grads_mag_saves_ = training_loop_linear_growth_grad(X_0, X_STEM, XI[stem_mask], betas, gamma, tmax_blocks,
                                                 lr=0.03*2, noise_level=noise_level, keys=keys_block, growth_rate=a,
                                                 t_offset=t_offset)
 
 
 
-        mute_cells = (np.arange(K)[None, :] <= a * (np.arange(tmax_blocks)[:, None]+t_offset))
-        grads = calculate_gradient_many_t(Ms_saves_, XI[stem_mask], betas[0], gamma, mute_cells, w_mu)
-        
-        # I have to do this because I'm subsampling
-        start_idx = i * tmax_blocks
-        end_idx = (i + 1) * tmax_blocks
-        for save_i, abs_t in enumerate(t_saves_abs):
-            if start_idx <= abs_t < end_idx: # this checks if this is the right window to look
-                local_idx = abs_t - start_idx
-                Ms_saves_cpu_detail[save_i] = np.asarray(Ms_saves_[local_idx], copy=True)
 
         X_0 = jnp.asarray(Ms_saves_[-1], copy=True)
         
         Ms_saves_ = Ms_saves_
         Ms_saves_cpu_nca[i*(tmax_blocks): (i+1)*(tmax_blocks)] = np.asarray(Ms_saves_@NCA_mtx)
-        grads_saves_cpu[i*(tmax_blocks): (i+1)*(tmax_blocks)] = np.asarray(grads)
+        grads_saves_cpu[i*(tmax_blocks): (i+1)*(tmax_blocks)] = np.asarray(grads_mag_saves_)
 
     runname = f"{output_dir}/worker_{run_id}" 
 
     print("SAVING...")
     dt = 4
-    np.savez(runname+".npz", Ms_saves_cpu_nca=Ms_saves_cpu_nca[::dt],
+    np.savez(runname+"_grad.npz", Ms_saves_cpu_nca=Ms_saves_cpu_nca[::dt], 
+             grads_saves_cpu=grads_saves_cpu[::dt],
              gamma=gamma, betas=betas, seed=seed,
-             noise_level=noise_level, X_STEM=X_STEM, t_saves=t_saves, args_dict=vars(args), dt=dt)
-    
-    np.savez(runname+"_detail.npz", Ms_saves_cpu_detail=Ms_saves_cpu_detail,
-             gamma=gamma, betas=betas, seed=seed,
-             noise_level=noise_level, X_STEM=X_STEM, t_saves=t_saves, args_dict=vars(args))
+             noise_level=noise_level, X_STEM=X_STEM, args_dict=vars(args), dt=dt)
     print("SAVED...")
 
 
