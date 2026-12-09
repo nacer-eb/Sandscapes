@@ -61,10 +61,11 @@ for snap_i in range(len(t_saves)): #len(t_saves)
     fig = vedo.Plotter(axes=0, size=(3840, 2160), interactive=False, offscreen=True)
 
     vmin, vmax = np.percentile(grad_mag[mute_cells], [4, 97])#[5, 95]   # pick your band
-    print(np.percentile(grad_mag[mute_cells], [5, 20, 50, 75, 95]), "Roughly noise magnitudes")
+    # print(np.percentile(grad_mag[mute_cells], [5, 20, 50, 75, 95]), "Roughly noise magnitudes")
     
     cells_active = vedo.Points(X_nca[mute_cells][50*(t_slice-5000):], r=7, alpha=1.0)
     cells_active.cmap('viridis', grad_mag[mute_cells][50*(t_slice-5000):], vmin=vmin, vmax=vmax)
+    
     
     cam = dict(
         pos=(89.9062, 21.2696, -50.2680),
@@ -79,5 +80,16 @@ for snap_i in range(len(t_saves)): #len(t_saves)
     os.makedirs("Fig_DEBUG", exist_ok=True)
     fig.screenshot(f"Fig_DEBUG/M_full_tree_grad_t{t_slice}.png")
     fig.close()
+
+    ## COLORBAR
+    import matplotlib.pyplot as plt
+    import matplotlib as mpl
+
+    fig_cb, ax = plt.subplots(figsize=(0.4, 3))
+    cb = mpl.colorbar.ColorbarBase(ax, cmap="viridis",
+                                norm=mpl.colors.Normalize(vmin=vmin, vmax=vmax))
+    cb.set_label(r"$|\nabla E|^{1/2}$")
+    fig_cb.savefig(f"Fig_DEBUG/colorbar_t{t_slice}.svg", bbox_inches="tight")
+    plt.close(fig_cb)
 
     print(f"saved Fig_DEBUG/M_full_tree_grad_t{t_slice}.png")

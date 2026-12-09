@@ -42,7 +42,10 @@ cells_ct = [0 for i in selected_ct]
 for i, j in enumerate(selected_ct):
     cells_ct[i] = vedo.Points(Ms_saves_cpu_nca[t, Ls_end==j, :3], r=7, alpha=1.0, c=list(pastel_colors[j]))
     cells_ct[i].name = ct_names[j]
-legend = vedo.LegendBox(cells_ct, pos='bottom-left', width=0.15, height=0.4)
+
+legend = vedo.LegendBox(cells_ct, nmax=len(cells_ct), markers=["o"] * len(cells_ct),
+                        pos='top-right', width=0.15, height=0.4)
+
 txt = vedo.Text2D("t="+str(t))
 
 cam = dict(
