@@ -64,5 +64,5 @@ cam = dict(
 fig.show(*cells_ct, axes=0, camera=cam) # cam ?
 
 import os; os.makedirs("FigS", exist_ok=True)
-fig.screenshot("FigS/SF_full_tree_movie_uneven.png")
+fig.screenshot("FigS/SF_full_tree_uneven.png")
 fig.close()
