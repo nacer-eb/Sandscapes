@@ -32,7 +32,7 @@ if __name__ == "__main__":
     parser.add_argument("--beta", type=float, required=False, default="0.025", help="Beta parameter for the run (0.005) ")
     parser.add_argument("--K", type=int, required=False, default="200000", help="Number of cells (1000)")
     parser.add_argument("--a", type=int, required=False, default="50", help="Growth timescale - Simulation time = K//a")
-    parser.add_argument("--noise_level", type=float, required=False, default="1.7", help="Noise level for the run (2.0)")
+    parser.add_argument("--noise_level", type=float, required=False, default="1.5", help="Noise level for the run (2.0)")
     parser.add_argument("--datafile", type=str, required=False,
                         default="../../datasets/weinreb/data_preprocessed_all_t_markers.npz", help="Path to datafile")
     parser.add_argument("--output_dir", type=str, required=False, default="/localhome/nacer/data_weinreb/", help="Where to save the files (test_dir)")   
