@@ -66,7 +66,7 @@ if __name__ == "__main__":
     
     stem_mask = ~np.isin(Ls, [0])
 
-    seed = 42
+    seed = 12
     key_0 = jax.random.PRNGKey(seed)
     keys = jax.random.split(key_0, (tmax,))
 
