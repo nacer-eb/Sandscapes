@@ -18,7 +18,7 @@ ax.spines["bottom"].set_color("0.7")
 ax.set_yticks([])
 ax.tick_params(axis="x", length=0, labelsize=14)
 plt.setp(ax.get_xticklabels(), rotation=40, ha="right", rotation_mode="anchor")
-ax.set_title("Cell type distribution", loc="left", pad=14, fontsize=18)
+ax.set_title("Cell type distribution", loc="right", pad=14, fontsize=18)
 
 os.makedirs("FigS", exist_ok=True)
 plt.savefig("FigS/SF_uneven_dist.png", dpi=300, bbox_inches="tight")
