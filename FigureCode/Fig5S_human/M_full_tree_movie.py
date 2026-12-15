@@ -3,7 +3,7 @@ import numpy as np
 import scipy.spatial.distance as distance
 import vedo
 
-SEED = 41
+SEED = 2
 # Load XI data
 datafile = f"../../datasets/suo2022/data_preprocessed_{SEED}.npz"
 runname_nca = "data_suo2022/worker_0.npz"

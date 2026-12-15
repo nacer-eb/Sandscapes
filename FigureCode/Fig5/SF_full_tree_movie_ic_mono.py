@@ -45,7 +45,7 @@ pastel_colors = np.array([
 import vedo
 fig = vedo.Plotter(axes=0,  size=(1920, 1080), interactive=False, offscreen=True)
 
-t = 444
+t = 442
 selected_ct = np.unique(Ls_end)
 cells_ct = [0 for i in selected_ct]
 for i, j in enumerate(selected_ct):

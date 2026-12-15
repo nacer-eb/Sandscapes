@@ -31,13 +31,13 @@ import jax.numpy as jnp
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run cell simulation parameter sweep.")
 
-    parser.add_argument("--run_id", type=int, required=False, default="410", help="Run id (0, 1, ..) ")
-    parser.add_argument("--beta_factor", type=float, required=False, default="23.0", help="Beta parameter for the run (0.005) ")
+    parser.add_argument("--run_id", type=int, required=False, default="0", help="Run id (0, 1, ..) ")
+    parser.add_argument("--beta_factor", type=float, required=False, default="17.0", help="Beta parameter for the run (0.005) ")
     parser.add_argument("--K", type=int, required=False, default="200000", help="Number of cells (1000)")
     parser.add_argument("--a", type=int, required=False, default="50", help="Growth timescale - Simulation time = K//a")
     parser.add_argument("--noise_level", type=float, required=False, default="1.9", help="Noise level for the run (2.0)")
     parser.add_argument("--datafile", type=str, required=False,
-                        default="../../datasets/suo2022/data_preprocessed_410.npz", help="Path to datafile")
+                        default="../../datasets/suo2022/data_preprocessed_2.npz", help="Path to datafile")
     parser.add_argument("--output_dir", type=str, required=False, default="data_suo2022/", help="Where to save the files (test_dir)")   
     args = parser.parse_args()
 
@@ -99,13 +99,6 @@ if __name__ == "__main__":
     print("Generating save")
     Ms_saves_cpu_nca = np.zeros((tmax, K, 3), dtype=save_dtype); 
     print("Ms_saves_cpu_nca size", sizeof_fmt(Ms_saves_cpu_nca.nbytes), Ms_saves_cpu_nca.shape)
-
-    t_saves = np.concatenate((np.arange(-2000, 0, 250), np.asarray([-1])), axis=0)
-    t_saves_abs = t_saves % tmax # Translate negative indices into absolute step indices for the full simulation
-    print(f"The absolute saves are {t_saves_abs}")
-    
-    Ms_saves_cpu_detail = np.zeros((len(t_saves), K, XI.shape[-1]), dtype=save_dtype);
-
     
     w_t = jnp.asarray([1.4778417e-01, 3.7197334e-01, 1.9708148e-03, 1.6117095e+00, 1.3443281e-01,
                    2.3941053e-01, 9.7605780e-02, 5.9291583e-01, 4.3922038e+00, 6.0184497e-01,
@@ -117,7 +110,6 @@ if __name__ == "__main__":
     w_t = w_t*0 + 1.0
     w_mu = jnp.repeat(w_t, jnp.sum(Ls==0))
 
-    print("Ms_saves_cpu_detail size", sizeof_fmt(Ms_saves_cpu_detail.nbytes), Ms_saves_cpu_detail.shape)
     for i in tqdm.tqdm(range(n_blocks)):
         keys_block = keys[i*tmax_blocks: (i+1)*tmax_blocks]
 
@@ -125,14 +117,6 @@ if __name__ == "__main__":
         Ms_saves_ = training_loop_linear_growth(X_0, X_STEM, XI[stem_mask], betas, gamma, tmax_blocks,
                                                 lr=0.03*2, noise_level=noise_level, keys=keys_block, growth_rate=a,
                                                 t_offset=t_offset, w_mu=w_mu)
-
-        # I have to do this because I'm subsampling
-        start_idx = i * tmax_blocks
-        end_idx = (i + 1) * tmax_blocks
-        for save_i, abs_t in enumerate(t_saves_abs):
-            if start_idx <= abs_t < end_idx: # this checks if this is the right window to look
-                local_idx = abs_t - start_idx
-                Ms_saves_cpu_detail[save_i] = np.asarray(Ms_saves_[local_idx], copy=True)
 
         X_0 = jnp.asarray(Ms_saves_[-1], copy=True)
         
@@ -145,11 +129,8 @@ if __name__ == "__main__":
     dt = 4
     np.savez(runname+".npz", Ms_saves_cpu_nca=Ms_saves_cpu_nca[::dt],
              gamma=gamma, betas=betas, seed=seed,
-             noise_level=noise_level, X_STEM=X_STEM, t_saves=t_saves, args_dict=vars(args), dt=dt)
+             noise_level=noise_level, X_STEM=X_STEM, args_dict=vars(args), dt=dt)
     
-    np.savez(runname+"_detail.npz", Ms_saves_cpu_detail=Ms_saves_cpu_detail,
-             gamma=gamma, betas=betas, seed=seed,
-             noise_level=noise_level, X_STEM=X_STEM, t_saves=t_saves, args_dict=vars(args))
     print("SAVED...")
 
 

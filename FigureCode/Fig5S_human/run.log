@@ -1,0 +1,18 @@
+nohup: ignoring input
+USING 64 PRECISION False
+E1215 17:06:03.653837 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 23.61GiB (25348276224 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.653944 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 21.25GiB (22813448192 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.663593 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 19.12GiB (20532103168 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.666708 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 17.21GiB (18478893056 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.669813 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 15.49GiB (16631003136 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.672888 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 13.94GiB (14967902208 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.675691 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 12.55GiB (13471111168 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.677939 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 11.29GiB (12123999232 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.680240 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 10.16GiB (10911598592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.682031 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 9.15GiB (9820438528 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+E1215 17:06:03.683824 2937870 cuda_executor.cc:1182] [0] Failed to allocate device memory of 8.23GiB (8838394880 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+Starting with betas [0.00702108], noise_level 1.9, and output_dir data_suo2022/
+10.0 debug blocks
+Generating save
+Ms_saves_cpu_nca size 8.9GiB (4000, 200000, 3)
+  0%|          | 0/5 [00:00<?, ?it/s]
