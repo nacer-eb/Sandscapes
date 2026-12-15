@@ -12,14 +12,14 @@ names = [str(ct_names[l]).replace("_", " ") for l in labels]
 
 fig, ax = plt.subplots(figsize=(6, 3.5))
 bars = ax.bar(names, counts, color=[cmap(int(l)) for l in labels], width=0.7, alpha=0.7)
-ax.bar_label(bars, padding=3, fontsize=10, color="0.3")
+ax.bar_label(bars, padding=3, fontsize=14, color="0.3")
+ax.tick_params(axis="x", length=0, labelsize=14)
+ax.set_title("Cell type distribution", loc="left", pad=14, fontsize=18)
 
 ax.spines[["top", "right", "left"]].set_visible(False)
 ax.spines["bottom"].set_color("0.7")
 ax.set_yticks([])
-ax.tick_params(axis="x", length=0)
 plt.setp(ax.get_xticklabels(), rotation=40, ha="right", rotation_mode="anchor")
-ax.set_title(f"Celltype distribution", loc="left", pad=12)
 
 import os; os.makedirs("FigS", exist_ok=True)
 plt.savefig("FigS/SF_uneven_dist.png", dpi=300, bbox_inches="tight")
